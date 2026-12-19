@@ -1,7 +1,10 @@
 "use client";
+import Showcase from "./Showcase";
+import IntegrationOrbit from "./IntegrationOrbit";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import "./lab.css";
+import "./white.css";
 
 const agents = [
  ["Sales QA", "Find promises that need a second look.", "Review sales conversations against your approved offer before a misunderstanding becomes a complaint.", "We guarantee you’ll be a bestseller within a week.", "Outcome guarantee", "Check the signed package. Ask the rep to clarify which launch services are included and correct the promise.", "Publishing", "#ab95ff"],
@@ -41,7 +44,7 @@ function Core({active, paused}) {
    }
    geo.setAttribute("position",new T.BufferAttribute(arr,3));
    const uniforms={clock:{value:0},mode:{value:0},accent:{value:new T.Color(agents[0][7])},size:{value:1}};
-   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:T.NormalBlending,
     vertexShader:`
      uniform float clock,mode,size;
      uniform vec3 accent;
@@ -170,13 +173,11 @@ export default function AgentLab({standalone=false}){
  },[active,paused]);
  const a=agents[active],hours=volume*minutes*share/6000;
  const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
- const contact=standalone?"mailto:info@agentixsolution.com?subject=Agentix%20workflow%20consultation":"/contact";
  return <div ref={root} className="ax" style={{"--tone":a[7]}} data-still={paused}>
- {standalone&&<header><strong>◢ Agentix</strong><nav><a href="#agents">Agents</a><a href="#flow">Process</a><a href="#value">Calculator</a></nav><a className="ax-link" href={contact}>Get in touch ↗</a></header>}
  <section className="ax-stage" id="agents">
  <div className="ax-content">
  <small>01　/　Interactive agent lab</small>
- <h2>{standalone?<>Give your team<br/><em>time to think.</em></>:<>Meet your<br/><em>AI workforce.</em></>}</h2>
+ <h2>Meet your<br/><em>AI workforce.</em></h2>
  <p>Choose a role to see how an agent turns a customer conversation into a decision your team can review.</p>
  <div className="ax-tabs">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
  <a className="ax-primary" href="#sample">Explore {a[0]}　↓</a>
@@ -188,10 +189,12 @@ export default function AgentLab({standalone=false}){
  <div ref={sample} aria-live="polite" className="ax-result"><small>{a[0]}　/　Example input</small><blockquote>“{a[3]}”</blockquote><hr/><small>Suggested action</small><h4>{a[4]}</h4><p>{a[5]}</p></div>
  </section>
  <Workflow active={active} onChange={setActive}/>
- <section id="value" className="ax-panel"><div><small>04　/　Value calculator</small><h3>What could you reclaim?</h3>
+ <IntegrationOrbit paused={paused} toggle={()=>setPaused(!paused)}/>
+ <section id="value" className="ax-panel"><div><small>05　/　Value calculator</small><h3>What could you reclaim?</h3>
  {[[ "Tasks per month",volume,setVolume,0,5000,50],["Minutes per task",minutes,setMinutes,1,60,1],["Time saved (%)",share,setShare,0,100,5],["Hourly cost ($)",rate,setRate,0,150,1],["Monthly software cost ($)",cost,setCost,0,5000,50]].map(([name,value,set,min,max,step])=><label key={name}>{name}<b>{value}</b><input type="range" min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>)}</div>
  <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
  </section>
- <section className="ax-end"><small>05　/　Get started</small><h3>Bring one workflow.</h3><p>Tell us where work gets stuck and which tools your team uses.</p><a className="ax-primary" href={contact}>Discuss your workflow　↗</a></section>
+ <Showcase standalone={standalone}/>
  </div>
 }
+
