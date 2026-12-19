@@ -13,10 +13,15 @@
 .ag-meta span:last-child{background:#fff0e9;color:#973d1e}
 .ag-knot{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;display:grid;place-items:center;border-radius:29%;background:linear-gradient(130deg,#243ac4,#8623ac 46%,#f15b29);box-shadow:0 0 0 1.3cqw #ffffffad,0 14px 40px #522ea659}
 .ag-knot svg{width:62%}
-@media(prefers-reduced-motion:no-preference){
-.ag-signal{animation:ag-send 2s ease-in-out 2}
-.ag-task{animation:ag-settle .55s ease-out}
-@keyframes ag-send{from{stroke-dashoffset:20}to{stroke-dashoffset:-675}}
-@keyframes ag-settle{from{transform:translateY(10px)}}
-}
 @media(max-width:520px){.ag-call,.ag-task{width:71%}.ag-follow p{font-size:4.4cqw}.ag-meta{font-size:3.1cqw}}
+
+.ag-scene{position:relative}
+.ag-intro{position:relative}
+.ag-signal{stroke-dashoffset:22}
+@media(min-width:1024px) and (min-height:740px) and (prefers-reduced-motion:no-preference){
+  .ag-scene[data-scrub]::after{content:"";display:block;height:46vh}
+  .ag-scene[data-scrub] .ag-intro{position:sticky;top:0;min-height:100svh}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:has(.ag-scene) .ax[data-still=false] :is(.ag-show>div,.ax-transfer,.ax-console,.ax-result h3){animation:none}
+}

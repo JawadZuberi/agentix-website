@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollStory } from "./ScrollStory";
 import { FollowUp } from "./FollowUp";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
@@ -33,7 +34,9 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[92svh] items-center overflow-hidden">
+    <div className="ag-scene">
+      <ScrollStory />
+    <section className="ag-intro relative flex min-h-[92svh] items-center overflow-hidden">
       {/* Animated aurora backdrop behind everything */}
       <Aurora className="absolute inset-0 -z-10" intensity="bold" />
 
@@ -50,7 +53,7 @@ export function Hero() {
 
       <div className="container-x grid w-full grid-cols-1 items-center gap-5 pb-12 pt-28 lg:pb-24 lg:grid-cols-2 lg:gap-12">
         {/* LEFT: copy */}
-        <div className="relative z-10 order-1 lg:order-1">
+        <div className="ag-intro-copy relative z-10">
           <motion.div
             initial={false}
           >
@@ -133,6 +136,8 @@ export function Hero() {
         <FollowUp />
       </div>
     </section>
+    </div>
   );
 }
+
 
