@@ -48,3 +48,7 @@
 .ax[data-still=false] :is(.ax-transfer,.ax-console,.ax-result h3){animation:agLift linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
 }}
 @keyframes agLift{from{transform:translateY(18px);opacity:.65}to{transform:none;opacity:1}}
+
+.ag-top .ag-brand svg{width:42px;height:42px}
+.ag-top .ag-brand .display{font-size:1.35rem;line-height:1.05}
+@media(max-width:540px){.ag-top .ag-brand svg{width:36px;height:36px}.ag-top .ag-brand .display{font-size:1.18rem}}

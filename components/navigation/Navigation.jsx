@@ -97,7 +97,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
           {preview ? sections.slice(4).map(([id,label])=>
             <a key={id} href={"#"+id} onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>{label}</a>) : routes}
         </nav>
-        <Anchor className="ag-start" href={contact} onClick={close}>Start a project <span aria-hidden="true">→</span></Anchor>
+        <Anchor className="ag-start" href={contact} onClick={close}>Free consultation <span aria-hidden="true">→</span></Anchor>
         <button className="ag-toggle" ref={mobile} aria-expanded={panel==="mobile"} aria-controls="ag-phone"
           aria-label={panel==="mobile"?"Close navigation":"Open navigation"} onClick={()=>toggle("mobile")}>
           <i/><i/>
@@ -106,7 +106,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
       </div>
       <nav hidden={panel!=="mobile"} className="ag-drop ag-phone" id="ag-phone" aria-label="Mobile" data-lenis-prevent="">
         {demos}{routes}
-        <Anchor href={contact} onClick={close}>Start a project →</Anchor>
+        <Anchor href={contact} onClick={close}>Free consultation →</Anchor>
       </nav>
     </header>
   );
