@@ -11,23 +11,25 @@ export function useWebGLEnabled() {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
+    const eligible = matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    let supported: boolean | undefined;
     const evaluate = () => {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const small = window.matchMedia("(max-width: 767px)").matches;
-      const cores = navigator.hardwareConcurrency ?? 8;
-      // Confirm a WebGL context is actually obtainable before committing.
-      let webglOk = true;
-      try {
-        const c = document.createElement("canvas");
-        webglOk = !!(c.getContext("webgl2") || c.getContext("webgl"));
-      } catch {
-        webglOk = false;
+      if (!eligible.matches || (navigator.hardwareConcurrency ?? 8) < 2) {
+        setEnabled(false);
+        return;
       }
-      setEnabled(!reduce && !small && cores >= 2 && webglOk);
+      if (supported === undefined) {
+        try {
+          const gl = document.createElement("canvas").getContext("webgl2");
+          supported = !!gl;
+          gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        } catch { supported = false; }
+      }
+      setEnabled(supported);
     };
     evaluate();
-    window.addEventListener("resize", evaluate);
-    return () => window.removeEventListener("resize", evaluate);
+    eligible.addEventListener("change", evaluate);
+    return () => eligible.removeEventListener("change", evaluate);
   }, []);
 
   return enabled;

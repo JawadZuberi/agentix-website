@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import SplineScene from "@/components/three/SplineScene";
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
@@ -13,9 +13,6 @@ import { Eyebrow } from "@/components/ui/SectionHeading";
 import { Aurora } from "@/components/ui/Aurora";
 import { hero, stats } from "@/lib/content";
 
-const SplineScene = dynamic(() => import("@/components/three/SplineScene"), {
-  ssr: false,
-});
 
 // ?v= busts browser/CDN cache so the latest Spline export loads.
 // Bump this number whenever the Spline scene is re-exported.
@@ -131,9 +128,7 @@ export function Hero() {
         <div className="relative z-10 order-1 lg:order-1">
           <motion.div
             data-hero-label
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease }}
+            initial={false}
           >
             <Eyebrow>Agentix · AI automation agency</Eyebrow>
           </motion.div>
@@ -154,9 +149,7 @@ export function Hero() {
           <div data-hero-sub>
             <motion.p
               className="mt-7 max-w-xl text-lg leading-relaxed text-muted"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.85, ease }}
+              initial={false}
             >
               Turn calls and emails into clear next steps. Review sales promises, flag urgent requests and keep follow-ups moving.
             </motion.p>
@@ -165,9 +158,7 @@ export function Hero() {
           <div data-hero-cta>
             <motion.div
               className="mt-9 flex flex-wrap items-center gap-4"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.95, ease }}
+              initial={false}
             >
               <Magnetic>
                 <Button href={hero.ctaPrimary.href} arrow data-cursor className="shine">
@@ -185,9 +176,7 @@ export function Hero() {
           <div data-hero-trust>
             <motion.p
               className="mt-6 text-xs font-medium tracking-wide text-faint"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.05, ease }}
+              initial={false}
             >
               {hero.trustLine}
             </motion.p>
@@ -196,12 +185,12 @@ export function Hero() {
           <motion.dl
             data-hero-stats
             className="mt-14 grid max-w-lg grid-cols-2 gap-6 sm:grid-cols-4"
-            initial="hidden"
+            initial={false}
             animate="show"
             variants={{
               hidden: {},
               show: {
-                transition: { delayChildren: 1.15, staggerChildren: 0.08 },
+                transition: { delayChildren: 0, staggerChildren: 0.08 },
               },
             }}
           >
@@ -229,9 +218,7 @@ export function Hero() {
         >
           <motion.div
             className="relative h-full w-full"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.2, ease }}
+            initial={false}
           >
           {/* Soft brand gradient glow halo directly behind the robot */}
           <span

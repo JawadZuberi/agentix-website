@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useWebGLEnabled } from "@/lib/useWebGLEnabled";
 
@@ -22,7 +23,16 @@ const ParticleFieldCanvas = dynamic(
 export function ParticleField() {
   const enabled = useWebGLEnabled();
 
-  if (!enabled) return null;
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (!enabled || started) return;
+    const start = () => setStarted(true);
+    if (window.scrollY > 0) start();
+    window.addEventListener("scroll", start, { once: true, passive: true });
+    return () => window.removeEventListener("scroll", start);
+  }, [enabled, started]);
+
+  if (!enabled || !started) return null;
 
   return (
     <div
