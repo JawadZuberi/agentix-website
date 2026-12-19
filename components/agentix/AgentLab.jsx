@@ -1,0 +1,131 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import "./lab.css";
+
+const agents = [
+ ["Sales QA", "Find promises that need a second look.", "Review sales conversations against your approved offer before a misunderstanding becomes a complaint.", "We guarantee you’ll be a bestseller within a week.", "Outcome guarantee", "Check the signed package. Ask the rep to clarify which launch services are included and correct the promise.", "Publishing", "#ab95ff"],
+ ["Voice", "Turn calls into clear next steps.", "Capture the caller’s preferences and prepare a handoff for the right person.", "Can your leasing team call me tomorrow after three, London time?", "Callback requested", "Route to leasing. Confirm the calendar date and time zone before scheduling a callback after 3 pm.", "Real estate", "#ff9979"],
+ ["Support", "Catch urgent requests in the queue.", "Surface order issues while your team still has time to act.", "The proof came glossy. Please hold the rest until we get a matte copy.", "Production hold requested", "Ask production to pause the remaining copies. Verify the ordered finish before confirming a reprint.", "Print services", "#62dfec"],
+ ["Follow-up", "Keep the next conversation moving.", "Turn a specific customer request into a draft task with a clear owner.", "Could you send the revised quote before Friday’s meeting?", "Quote due before meeting", "Assign the account owner to confirm the meeting time and send the revised quote in advance.", "Agencies", "#84b4ff"],
+ ["HR", "Give new hires a clear starting point.", "Use approved company guidance to answer routine questions and escalate missing information.", "My first day is Monday. Where should I pick up my badge?", "Office location missing", "Ask which office the employee will join, then check the site’s onboarding guide. Route to HR if instructions are missing.", "Human resources", "#71e5c1"],
+ ["Operations", "Spot exceptions before handoff.", "Compare requests with the information your team needs to complete an order.", "Send 20 copies to our new office. Use the address on the last invoice.", "Shipping address unclear", "Ask the buyer to confirm the new delivery address before releasing the shipment.", "E-commerce", "#ffa7cb"]
+];
+
+function Core({active, paused}) {
+ const canvas = useRef(null);
+ const control = useRef({active,paused});
+ useEffect(()=>{control.current={active,paused}},[active,paused]);
+ useEffect(()=>{
+  let disposed=false,cleanup;
+  const el=canvas.current;
+  import("three").then(T=>{
+   if(disposed || !el.getContext("webgl2",{alpha:true,antialias:true}))return;
+   const renderer=new T.WebGLRenderer({canvas:el,alpha:true,antialias:true});
+   const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.1,20);
+   camera.position.z=4.7;
+   const geo=new T.BufferGeometry(),n=innerWidth<760?8500:24500;
+   const arr=new Float32Array(n*3);
+   for(let i=0;i<n;i++){
+    arr[i*3]=i/n*6.283185;
+    arr[i*3+1]=(i*0.618033989%1)*6.283185;
+    arr[i*3+2]=Math.sin(i*473.19);
+   }
+   geo.setAttribute("position",new T.BufferAttribute(arr,3));
+   const uniforms={clock:{value:0},mode:{value:0},accent:{value:new T.Color(agents[0][7])},size:{value:1}};
+   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+     uniform float clock,mode,size;
+     uniform vec3 accent;
+     varying vec3 tint;
+     void main(){
+      float u=position.x,v=position.y,t=clock;
+      float wave=sin(3.*u+t+mode)*.23+sin(5.*u-t)*.07;
+      float r=.78+.32*cos(v)+wave*.48+.04*position.z;
+      vec3 p=vec3(r*cos(u),r*sin(u),.34*sin(v)+wave);
+      float w=sin(mode*1.57);
+      p.z+=.19*w*cos(8.*u+t);
+      p.xy*=1.+.11*cos(2.*u+mode);
+      vec4 view=modelViewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*view;
+      gl_PointSize=max(1.,size*(1.7+.55*position.z)*4.7/-view.z);
+      tint=mix(vec3(.07,.22,1.),accent,.5+.5*cos(u+t*.4));
+      tint=mix(tint,vec3(1.,.18,.055),smoothstep(.35,1.,sin(u-t*.3)));
+     }`,
+    fragmentShader:`varying vec3 tint;
+     void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint, .86*(1.-smoothstep(.18,.5,d)));}`
+   });
+   const cloud=new T.Points(geo,mat);cloud.frustumCulled=false;scene.add(cloud);
+   const resize=new ResizeObserver(()=>{
+    const width=Math.min(1450,Math.round(el.clientWidth*Math.min(devicePixelRatio,2)));
+    renderer.setSize(width,width,false);uniforms.size.value=width/570;
+   });resize.observe(el);
+   let visible=true,last=-1,prevWidth=0;
+   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});observer.observe(el);
+   const aim={x:0,y:0};
+   function move(e){if(!control.current.paused)gsap.to(aim,{x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5,duration:.65,overwrite:true})}
+   window.addEventListener("pointermove",move);
+   function draw(_,delta){
+    const {active,paused}=control.current;
+    if(!visible||document.hidden)return;
+    if(paused&&last===active&&prevWidth===el.width&&uniforms.mode.value===active)return;
+    if(last!==active||paused){
+     gsap.to(uniforms.mode,{value:active,duration:paused?0:1.15,overwrite:true,ease:"power3.inOut"});
+     uniforms.accent.value.set(agents[active][7]);last=active;
+    }
+    prevWidth=el.width;
+    if(!paused)uniforms.clock.value+=Math.min(50,delta)*.00054;
+    const scroll=paused?0:Math.max(-1,Math.min(1,el.getBoundingClientRect().top/innerHeight));
+    cloud.rotation.set(.69+aim.y*.7,aim.x*.8+scroll*.85,.38+uniforms.clock.value*.22+uniforms.mode.value*.68);
+    renderer.render(scene,camera);el.style.opacity="1";
+   }
+   gsap.ticker.add(draw);
+   cleanup=()=>{gsap.ticker.remove(draw);gsap.killTweensOf([aim,uniforms.mode]);window.removeEventListener("pointermove",move);observer.disconnect();resize.disconnect();geo.dispose();mat.dispose();renderer.dispose()};
+  }).catch(()=>{ /* Keep the CSS fallback visible. */ });
+  return ()=>{disposed=true;cleanup?.()};
+ },[]);
+ return <div className="ax-orb" aria-hidden="true"><canvas ref={canvas}/></div>;
+}
+
+export default function AgentLab({standalone=false}){
+ const [active,setActive]=useState(0),[paused,setPaused]=useState(true);
+ const [volume,setVolume]=useState(800),[minutes,setMinutes]=useState(8),[share,setShare]=useState(50),[rate,setRate]=useState(25),[cost,setCost]=useState(500);
+ const root=useRef(null),sample=useRef(null);
+ useEffect(()=>{
+  const media=matchMedia("(prefers-reduced-motion: reduce)");
+  function update(){setPaused(media.matches)}
+  update();media.addEventListener("change",update);return ()=>media.removeEventListener("change",update);
+ },[]);
+ useEffect(()=>{
+  if(paused)return;
+  const ctx=gsap.context(()=>{gsap.from(sample.current,{y:14,opacity:.15,duration:.48,ease:"power2.out"})},root);
+  return ()=>ctx.revert();
+ },[active,paused]);
+ const a=agents[active],hours=volume*minutes*share/6000;
+ const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+ const contact=standalone?"mailto:info@agentixsolution.com?subject=Agentix%20workflow%20consultation":"/contact";
+ return <div ref={root} className="ax" style={{"--tone":a[7]}} data-still={paused}>
+ {standalone&&<header><strong>◢ Agentix</strong><nav><a href="#agents">Agents</a><a href="#flow">Process</a><a href="#value">Calculator</a></nav><a className="ax-link" href={contact}>Get in touch ↗</a></header>}
+ <section className="ax-stage" id="agents">
+ <div className="ax-content">
+ <small>01　/　Interactive agent lab</small>
+ <h2>{standalone?<>Give your team<br/><em>time to think.</em></>:<>Meet your<br/><em>AI workforce.</em></>}</h2>
+ <p>Choose a role to see how an agent turns a customer conversation into a decision your team can review.</p>
+ <div className="ax-tabs">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
+ <a className="ax-primary" href="#sample">Explore {a[0]}　↓</a>
+ </div>
+ <div className="ax-visual"><Core active={active} paused={paused}/><button className="ax-motion" onClick={()=>setPaused(!paused)}>{paused?"▷ Play":"Ⅱ Pause"} motion</button></div>
+ </section>
+ <section id="sample" className="ax-panel">
+ <div><small>02　/　Sample · {a[6]}</small><h3>{a[1]}</h3><p>{a[2]}</p><button className="ax-next" onClick={()=>setActive((active+1)%agents.length)}>Next agent　→</button></div>
+ <div ref={sample} aria-live="polite" className="ax-result"><small>{a[0]}　/　Example input</small><blockquote>“{a[3]}”</blockquote><hr/><small>Suggested action</small><h4>{a[4]}</h4><p>{a[5]}</p></div>
+ </section>
+ <section id="flow"><small>03　/　Workflow</small><h3>From inbox to action.</h3>
+ <div className="ax-flow">{[["Capture","Connect a selected inbox, call transcript or CRM record."],["Check","Compare the request with your approved policies and account history."],["Review","Give a teammate the source text and a proposed response to approve."],["Record","Log the approved action and who owns the next step."]].map(([title,desc],i)=><div key={title}><b>0{i+1}</b><h4>{title}</h4><p>{desc}</p></div>)}</div></section>
+ <section id="value" className="ax-panel"><div><small>04　/　Value calculator</small><h3>What could you reclaim?</h3>
+ {[[ "Tasks per month",volume,setVolume,0,5000,50],["Minutes per task",minutes,setMinutes,1,60,1],["Time saved (%)",share,setShare,0,100,5],["Hourly cost ($)",rate,setRate,0,150,1],["Monthly software cost ($)",cost,setCost,0,5000,50]].map(([name,value,set,min,max,step])=><label key={name}>{name}<b>{value}</b><input type="range" min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>)}</div>
+ <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
+ </section>
+ <section className="ax-end"><small>05　/　Get started</small><h3>Bring one workflow.</h3><p>Tell us where work gets stuck and which tools your team uses.</p><a className="ax-primary" href={contact}>Discuss your workflow　↗</a></section>
+ </div>
+}
