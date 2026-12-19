@@ -1,4 +1,5 @@
 "use client";
+import { EndLinks } from "./agentix/Closing";
 
 import { useRef } from "react";
 import Link from "next/link";
@@ -61,6 +62,7 @@ export function Footer() {
               "radial-gradient(60% 100% at 50% 100%, #7a2e8f14, transparent 70%)",
           }}
         />
+        <EndLinks />
         <div className="container-x py-16">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="lg:col-span-1">
@@ -152,3 +154,4 @@ export function Footer() {
     </footer>
   );
 }
+
