@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -11,7 +13,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * reduced motion (native scroll takes over).
  */
 export function SmoothScroll() {
+  const pathname = usePathname();
   useEffect(() => {
+    if (pathname === "/") return;
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -35,7 +39,7 @@ export function SmoothScroll() {
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
