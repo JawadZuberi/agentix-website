@@ -65,8 +65,8 @@ function Draft(){
 export function Consultation({children}){
  return <section id="contact" className="end-zone">
   <div className="end-wrap end-grid">
-   <div><small>09　/　Consultation</small><h2>Bring us one <em>repetitive task.</em></h2>
-   <p>Tell us what starts the work, what slows it down and who approves the result. We’ll use that example to map out a first project.</p>
+   <div><small>09　/　Consultation</small><h2>Request a <em>free consultation.</em></h2>
+   <p>Tell us about the work you want to automate or the software you need. We’ll review your request and follow up to arrange a call.</p>
    <a href="mailto:info@agentixsolution.com">info@agentixsolution.com</a></div>
    <div className="end-board">{children || <Draft/>}</div>
   </div>
