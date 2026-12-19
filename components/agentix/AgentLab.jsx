@@ -19,6 +19,14 @@ function Core({active, paused}) {
  useEffect(()=>{
   let disposed=false,cleanup;
   const el=canvas.current;
+  // Delay loading the lab until visitors approach it below the Spline hero.
+  const preload = new IntersectionObserver(([entry]) => {
+   if (!entry.isIntersecting || disposed) return;
+   preload.disconnect();
+   mount();
+  }, {rootMargin:"400px 0px"});
+  preload.observe(el);
+  function mount() {
   import("three").then(T=>{
    if(disposed || !el.getContext("webgl2",{alpha:true,antialias:true}))return;
    const renderer=new T.WebGLRenderer({canvas:el,alpha:true,antialias:true});
@@ -60,10 +68,10 @@ function Core({active, paused}) {
     const width=Math.min(1450,Math.round(el.clientWidth*Math.min(devicePixelRatio,2)));
     renderer.setSize(width,width,false);uniforms.size.value=width/570;
    });resize.observe(el);
-   let visible=true,last=-1,prevWidth=0;
+   let visible=false,last=-1,prevWidth=0;
    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});observer.observe(el);
    const aim={x:0,y:0};
-   function move(e){if(!control.current.paused)gsap.to(aim,{x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5,duration:.65,overwrite:true})}
+   function move(e){if(visible&&!control.current.paused)gsap.to(aim,{x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5,duration:.65,overwrite:true})}
    window.addEventListener("pointermove",move);
    function draw(_,delta){
     const {active,paused}=control.current;
@@ -82,7 +90,8 @@ function Core({active, paused}) {
    gsap.ticker.add(draw);
    cleanup=()=>{gsap.ticker.remove(draw);gsap.killTweensOf([aim,uniforms.mode]);window.removeEventListener("pointermove",move);observer.disconnect();resize.disconnect();geo.dispose();mat.dispose();renderer.dispose()};
   }).catch(()=>{ /* Keep the CSS fallback visible. */ });
-  return ()=>{disposed=true;cleanup?.()};
+  }
+  return ()=>{disposed=true;preload.disconnect();cleanup?.()};
  },[]);
  return <div className="ax-orb" aria-hidden="true"><canvas ref={canvas}/></div>;
 }

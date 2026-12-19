@@ -89,7 +89,8 @@ export function Hero() {
             .to(q("[data-hero-h1a]"), { opacity: 0, duration: 0.45, ease: "power1.in" }, 0.55)
             .to(q("[data-hero-h1b]"), { opacity: 0, duration: 0.45, ease: "power1.in" }, 0.55)
             .to(q("[data-hero-sub]"), { y: -30, opacity: 0, duration: 0.35 }, 0.45)
-            .to(q("[data-hero-cta]"), { y: -30, opacity: 0, duration: 0.35 }, 0.55)
+            .to(q("[data-hero-label]"), { autoAlpha: 0, duration: 0.3 }, 0.42)
+            .to(q("[data-hero-cta]"), { y: -30, autoAlpha: 0, duration: 0.35 }, 0.55)
             .to(q("[data-hero-trust]"), { y: -24, opacity: 0, duration: 0.35 }, 0.62)
             .to(q("[data-hero-stats]"), { y: -24, opacity: 0, duration: 0.32 }, 0.68)
             // Robot rides the WHOLE pin and stays fully visible until release:
@@ -97,9 +98,14 @@ export function Hero() {
             // frame is never empty (no pinned dead-zone), then the next section
             // wipes over it as the hero unpins. No opacity fade here — the
             // robot's scroll rotation is timed to finish exactly at release.
-            .to(q("[data-hero-spline]"), { scale: 1.14, y: -60, duration: 1 }, 0);
+            .to(q("[data-hero-spline]"), { scale: 1.1, y: -36, duration: 1 }, 0)
+            .to(q("[data-hero-spline]"), { xPercent: -32, duration: 0.44, ease: "power2.inOut" }, 0.56)
+            .to(q("[data-orbits]"), {
+              rotation: 42, scale: 1.25, transformOrigin: "50% 50%", duration: 1,
+            }, 0);
         }
       );
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -124,11 +130,12 @@ export function Hero() {
         {/* LEFT: copy */}
         <div className="relative z-10 order-1 lg:order-1">
           <motion.div
+            data-hero-label
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease }}
           >
-            <Eyebrow>AI automation agency · 2026</Eyebrow>
+            <Eyebrow>Agentix · AI automation agency</Eyebrow>
           </motion.div>
 
           {/* LCP headline: rendered as plain server-side text so it paints
@@ -137,10 +144,10 @@ export function Hero() {
               until JS — only the desktop pin timeline transforms it on scroll. */}
           <h1 className="display mt-8 text-balance text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
             <span data-hero-h1a className="inline-block">
-              AI automation that ships to production —
+              AI agents for what comes
             </span>{" "}
             <span data-hero-h1b className="text-gradient inline-block">
-              not another demo.
+              after every call.
             </span>
           </h1>
 
@@ -151,7 +158,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.85, ease }}
             >
-              {hero.subheadline}
+              Turn calls and emails into clear next steps. Review sales promises, flag urgent requests and keep follow-ups moving.
             </motion.p>
           </div>
 
@@ -168,8 +175,8 @@ export function Hero() {
                 </Button>
               </Magnetic>
               <Magnetic>
-                <Button href={hero.ctaSecondary.href} variant="outline" data-cursor>
-                  {hero.ctaSecondary.label}
+                <Button href="#agents" variant="outline" data-cursor>
+                  Explore six agents ↓
                 </Button>
               </Magnetic>
             </motion.div>
@@ -231,11 +238,30 @@ export function Hero() {
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-grad opacity-25 blur-[80px]"
           />
-          {/* Thin animated accent ring orbiting the robot */}
-          <span
+          {/* Scroll-linked orbital paths behind the model need no extra WebGL context. */}
+          <svg
             aria-hidden="true"
-            className="animate-float pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[64%] w-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line opacity-40"
-          />
+            viewBox="0 0 600 600"
+            className="pointer-events-none absolute inset-0 -z-10 m-auto w-full"
+          >
+            <defs>
+              <linearGradient id="agentixOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop stopColor="#649aff" />
+                <stop offset=".55" stopColor="#bf91ff" />
+                <stop offset="1" stopColor="#ff855e" />
+              </linearGradient>
+            </defs>
+            <g data-orbits fill="none" stroke="url(#agentixOrbit)">
+              <circle cx="300" cy="300" r="249" opacity=".34" strokeDasharray="1 8" strokeWidth="4" />
+              {[-32, 31].map((angle) => (
+                <g key={angle} transform={`rotate(${angle} 300 300)`}>
+                  <ellipse cx="300" cy="300" rx="282" ry="139" opacity=".45" />
+                  <circle cx="582" cy="300" r="11" fill="#ad98ff" opacity=".18" />
+                  <circle cx="582" cy="300" r="4" fill="#eeeaff" stroke="none" />
+                </g>
+              ))}
+            </g>
+          </svg>
 
           <SplineScene
             url={SPLINE_URL}
