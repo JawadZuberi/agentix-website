@@ -46,7 +46,7 @@ export function ScrollStory() {
 
       const lab = root.querySelector(".ax");
       const context = gsap.context(()=>{},root);
-      function sections(){
+      const sections = () => {
         context.revert();
         if (lab?.getAttribute("data-still")==="true") return;
         context.add(()=>{
