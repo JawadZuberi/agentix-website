@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
@@ -87,18 +88,9 @@ function findRotatableObject(app: SplineAppLike): (SplineObjectLike & { rotation
   }
 }
 
-/** Soft brand-gradient glow used while loading and as the low-power fallback. */
-function Glow() {
-  return (
-    <div className="absolute inset-0 grid place-items-center" aria-hidden="true">
-      <div className="animate-float size-3/4 rounded-full bg-grad opacity-20 blur-3xl" />
-    </div>
-  );
-}
-
 /**
  * Embeds a Spline scene. Renders the live 3D scene on capable devices and a
- * soft gradient glow on low-power / reduced-motion (keeps the page fast).
+ * static robot on low-power / reduced-motion (keeps the page fast).
  *
  * On desktop (no reduced motion) the hero object also reacts to scroll
  * (slow Y turn + gentle X tilt, scrubbed) and to pointer movement over the
@@ -129,30 +121,62 @@ export default function SplineScene({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
 
+  const [ready, setReady] = useState(false);
+
+  // Keep the initial render independent of Spline and its WebAssembly downloads.
+  useEffect(() => {
+    const node = wrapperRef.current;
+    if (!webgl) {
+      setLoaded(false);
+      return;
+    }
+    if (!node) return;
+    const network = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    if (network?.saveData || /2g/.test(network?.effectiveType ?? "")) return;
+    let idle: number | undefined;
+    let timer: number | undefined;
+    const start = () => setReady(true);
+    const cancel = () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      cancel();
+      if (!entry.isIntersecting) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(start, { timeout: 1200 });
+      } else {
+        timer = window.setTimeout(start, 150);
+      }
+    });
+    observer.observe(node);
+    return () => { observer.disconnect(); cancel(); };
+  }, [webgl]);
+
   // Dispose scroll/pointer wiring on unmount.
   useEffect(() => {
     return () => {
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, []);
+  }, [webgl]);
 
-  if (!webgl) {
-    return (
-      <div className={className}>
-        <Glow />
-      </div>
-    );
-  }
-
+  const live = webgl && ready;
   return (
     <div ref={wrapperRef} className={`${className ?? ""} overflow-hidden`}>
-      {!loaded && <Glow />}
-      {/* Render the scene taller than the frame and clip the bottom, so the
-          free-tier "Built with Spline" badge (drawn at the canvas bottom) is
-          cut off — without an opaque mask that would block the background glow. */}
-      <div className="absolute inset-x-0 top-0" style={{ height: "calc(100% + 80px)" }}>
-        <Suspense fallback={<Glow />}>
+      <Image
+        src="/hero-robot.webp"
+        alt=""
+        fill
+        unoptimized
+        preload
+        className={`pointer-events-none object-contain transition-opacity duration-200 ${live && loaded ? "opacity-0" : "opacity-100"}`}
+      />
+      {live && (
+      <div className={`absolute inset-0 transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}>
+        <Suspense fallback={null}>
           <Spline
             scene={url}
             onLoad={(spline: unknown) => {
@@ -266,6 +290,7 @@ export default function SplineScene({
           />
         </Suspense>
       </div>
+      )}
     </div>
   );
 }
