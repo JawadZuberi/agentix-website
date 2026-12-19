@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useWebGLEnabled } from "@/lib/useWebGLEnabled";
@@ -21,6 +23,12 @@ const ParticleFieldCanvas = dynamic(
 );
 
 export function ParticleField() {
+  // The home page already owns a WebGL canvas in the agent lab.
+  const pathname = usePathname();
+  return pathname === "/" ? null : <BackgroundParticles />;
+}
+
+function BackgroundParticles() {
   const enabled = useWebGLEnabled();
 
   const [started, setStarted] = useState(false);

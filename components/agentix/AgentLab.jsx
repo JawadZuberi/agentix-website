@@ -22,7 +22,7 @@ function Core({active, paused}) {
  useEffect(()=>{
   let disposed=false,cleanup;
   const el=canvas.current;
-  // Delay loading the lab until visitors approach it below the Spline hero.
+  // Delay loading the lab until visitors approach it below the hero.
   const preload = new IntersectionObserver(([entry]) => {
    if (!entry.isIntersecting || disposed) return;
    preload.disconnect();
@@ -68,7 +68,7 @@ function Core({active, paused}) {
    });
    const cloud=new T.Points(geo,mat);cloud.frustumCulled=false;scene.add(cloud);
    const resize=new ResizeObserver(()=>{
-    const width=Math.min(1450,Math.round(el.clientWidth*Math.min(devicePixelRatio,2)));
+    const width=Math.min(960,Math.round(el.clientWidth*Math.min(devicePixelRatio,1.5)));
     renderer.setSize(width,width,false);uniforms.size.value=width/570;
    });resize.observe(el);
    let visible=false,last=-1,prevWidth=0;
@@ -88,7 +88,7 @@ function Core({active, paused}) {
     if(!paused)uniforms.clock.value+=Math.min(50,delta)*.00054;
     const scroll=paused?0:Math.max(-1,Math.min(1,el.getBoundingClientRect().top/innerHeight));
     cloud.rotation.set(.69+aim.y*.7,aim.x*.8+scroll*.85,.38+uniforms.clock.value*.22+uniforms.mode.value*.68);
-    renderer.render(scene,camera);el.style.opacity="1";
+    renderer.render(scene,camera);if(el.style.opacity!=="1")el.style.opacity="1";
    }
    gsap.ticker.add(draw);
    cleanup=()=>{gsap.ticker.remove(draw);gsap.killTweensOf([aim,uniforms.mode]);window.removeEventListener("pointermove",move);observer.disconnect();resize.disconnect();geo.dispose();mat.dispose();renderer.dispose()};

@@ -16,23 +16,17 @@ export function ScrollStory() {
     mm.add({
       motion: "(prefers-reduced-motion: no-preference)",
       wide: "(min-width: 1024px)",
-      tall: "(min-height: 740px)",
     }, ({conditions}) => {
       if (!conditions?.motion) return;
       const wide = conditions.wide;
-      // Never hold a screen whose controls extend below the fold.
-      const fit = () => scene.toggleAttribute("data-scrub",
-        !!(wide && conditions.tall && intro.scrollHeight <= window.innerHeight + 1));
-      fit();
       const q = gsap.utils.selector(scene);
       const travel = gsap.timeline({
         defaults: {ease:"none"},
         scrollTrigger:{
           trigger:scene,
-          start: () => wide ? "top top" : "bottom 94%",
-          end: () => scene.hasAttribute("data-scrub") ? "bottom 98%" : "bottom 25%",
-          scrub:0.22, invalidateOnRefresh:true,
-          onRefreshInit: () => { fit(); },
+          start: wide ? "top top" : "bottom 94%",
+          end: wide ? "bottom 47%" : "bottom 25%",
+          scrub:true, invalidateOnRefresh:true,
         },
       });
       travel
@@ -75,7 +69,7 @@ export function ScrollStory() {
       sections();
       const observer = new MutationObserver(sections);
       if(lab) observer.observe(lab,{attributes:true,attributeFilter:["data-still"]});
-      return ()=>{observer.disconnect();context.revert();scene.removeAttribute("data-scrub")};
+      return ()=>{observer.disconnect();context.revert();};
     });
     return ()=>mm.revert();
   },[]);
