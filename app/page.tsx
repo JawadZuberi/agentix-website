@@ -1,3 +1,4 @@
+import AgentLab from "@/components/agentix/AgentLab";
 import { Hero } from "@/components/Hero";
 import { StatementMarquee } from "@/components/sections/StatementMarquee";
 import { AboutPreview } from "@/components/sections/AboutPreview";
@@ -26,6 +27,7 @@ export default function HomePage() {
       />
       <Hero />
       <StatementMarquee />
+      <AgentLab />
       <AboutPreview />
       <Services />
       <WhyChooseUs />
@@ -40,3 +42,4 @@ export default function HomePage() {
     </>
   );
 }
+
