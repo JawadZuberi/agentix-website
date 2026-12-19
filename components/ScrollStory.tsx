@@ -7,10 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 export function ScrollStory() {
   const anchor = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const scene = anchor.current?.closest<HTMLElement>(".ag-scene");
-    const intro = scene?.querySelector<HTMLElement>(".ag-intro");
-    const root = scene?.closest("main");
-    if (!scene || !intro || !root) return;
+    const root = anchor.current?.closest("main");
+    if (!root) return;
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     mm.add({
@@ -19,25 +17,6 @@ export function ScrollStory() {
     }, ({conditions}) => {
       if (!conditions?.motion) return;
       const wide = conditions.wide;
-      const q = gsap.utils.selector(scene);
-      const travel = gsap.timeline({
-        defaults: {ease:"none"},
-        scrollTrigger:{
-          trigger:scene,
-          start: wide ? "top top" : "bottom 94%",
-          end: wide ? "bottom 47%" : "bottom 25%",
-          scrub:true, invalidateOnRefresh:true,
-        },
-      });
-      travel
-        .to(q(".ag-call"),{xPercent:-5,yPercent:-14,rotation:-5,scale:.9,opacity:.6,duration:.64},0)
-        .to(q(".ag-ribbon"),{scale:1.17,rotation:-14,duration:1},0)
-        .to(q(".ag-signal"),{strokeDashoffset:-670,duration:1},0)
-        .to(q(".ag-knot"),{scale:1.29,rotation:12,yoyo:true,repeat:1,duration:.32},.13)
-        .to(q(".ag-task"),{xPercent:-10,yPercent:-8,scale:1.1,duration:.5,ease:"power2.out"},.5)
-        .to(q(".ag-meta span"),{backgroundColor:"#e4dbff",stagger:.08,duration:.15},.77);
-      if(wide) travel.to(q(".ag-intro-copy"),{y:-28,duration:1},0);
-
       const lab = root.querySelector(".ax");
       const context = gsap.context(()=>{},root);
       const sections = () => {
