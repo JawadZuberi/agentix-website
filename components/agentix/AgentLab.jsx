@@ -96,6 +96,64 @@ function Core({active, paused}) {
  return <div className="ax-orb" aria-hidden="true"><canvas ref={canvas}/></div>;
 }
 
+const routes = [
+ ["Call transcript", "Sales policy", "Sales manager", "CRM", "Review the guarantee with the rep"],
+ ["Phone log", "Callback details", "Leasing team", "Calendar", "Confirm a callback window"],
+ ["Support inbox", "Order details", "Production lead", "Help desk", "Verify the finish and hold request"],
+ ["Email", "Meeting details", "Account owner", "CRM", "Prepare the revised quote"],
+ ["Team chat", "Onboarding guide", "HR coordinator", "HR portal", "Confirm the new hire’s office"],
+ ["Order inbox", "Shipping details", "Order manager", "Order system", "Verify the delivery address"],
+];
+
+function Workflow({active, onChange}) {
+ const [step,setStep] = useState(0);
+ const [held,setHeld] = useState(false);
+ const [previous,setPrevious] = useState(active);
+ if(previous!==active){setPrevious(active);setStep(0);setHeld(false)}
+ const [name,,,quote,flag,action] = agents[active];
+ const [source,check,owner,tool,task] = routes[active];
+ const nodes = [source,check,owner,tool];
+ const titles = ["Request received",flag,"Review the proposal",held ? "Held for review" : "Draft task recorded"];
+ const details = ["“"+quote+"”",name+" flagged this request for "+owner.toLowerCase()+" review.",action,
+   held ? "The request stays with the reviewer. No task is added to the "+tool+"." : task+". Assigned to "+owner.toLowerCase()+" in this example."];
+ return (
+  <section id="flow">
+   <small>03　/　Workflow simulator</small>
+   <h3>Follow a request through your tools.</h3>
+   <div className="ax-picker">
+    <label>Choose an agent
+     <select value={active} onChange={e=>onChange(Number(e.target.value))}>
+      {agents.map(([label],i)=><option key={label} value={i}>{label}</option>)}
+     </select>
+    </label>
+    <p>Sample data only. No accounts are connected.</p>
+   </div>
+   <ol className="ax-route" aria-label="Workflow progress">
+    {nodes.map((node,i)=>(
+     <li key={node} aria-current={step===i?"step":undefined} data-done={step>i}>
+      <span aria-hidden="true">{step>i?"✓":"0"+(i+1)}</span>
+      <div><small>{["Capture","Check","Review","Outcome"][i]}</small>
+       <strong>{i===3&&held?"On hold":node}</strong></div>
+     </li>
+    ))}
+   </ol>
+   <div className="ax-console">
+    <div aria-live="polite" aria-atomic="true">
+     <small>{name}　/　Step {step+1} of 4</small>
+     <h4>{titles[step]}</h4><p>{details[step]}</p>
+    </div>
+    <div className="ax-actions">
+     <button className="ax-primary" onClick={()=>{
+      setHeld(false);
+      setStep((step+1)%4);
+     }}>{["Check request →","Review action →","Simulate approval","Run again ↺"][step]}</button>
+     {step===2&&<button onClick={()=>{setHeld(true);setStep(3)}}>Keep on hold</button>}
+    </div>
+   </div>
+  </section>
+ );
+}
+
 export default function AgentLab({standalone=false}){
  const [active,setActive]=useState(0),[paused,setPaused]=useState(true);
  const [volume,setVolume]=useState(800),[minutes,setMinutes]=useState(8),[share,setShare]=useState(50),[rate,setRate]=useState(25),[cost,setCost]=useState(500);
@@ -129,8 +187,7 @@ export default function AgentLab({standalone=false}){
  <div><small>02　/　Sample · {a[6]}</small><h3>{a[1]}</h3><p>{a[2]}</p><button className="ax-next" onClick={()=>setActive((active+1)%agents.length)}>Next agent　→</button></div>
  <div ref={sample} aria-live="polite" className="ax-result"><small>{a[0]}　/　Example input</small><blockquote>“{a[3]}”</blockquote><hr/><small>Suggested action</small><h4>{a[4]}</h4><p>{a[5]}</p></div>
  </section>
- <section id="flow"><small>03　/　Workflow</small><h3>From inbox to action.</h3>
- <div className="ax-flow">{[["Capture","Connect a selected inbox, call transcript or CRM record."],["Check","Compare the request with your approved policies and account history."],["Review","Give a teammate the source text and a proposed response to approve."],["Record","Log the approved action and who owns the next step."]].map(([title,desc],i)=><div key={title}><b>0{i+1}</b><h4>{title}</h4><p>{desc}</p></div>)}</div></section>
+ <Workflow active={active} onChange={setActive}/>
  <section id="value" className="ax-panel"><div><small>04　/　Value calculator</small><h3>What could you reclaim?</h3>
  {[[ "Tasks per month",volume,setVolume,0,5000,50],["Minutes per task",minutes,setMinutes,1,60,1],["Time saved (%)",share,setShare,0,100,5],["Hourly cost ($)",rate,setRate,0,150,1],["Monthly software cost ($)",cost,setCost,0,5000,50]].map(([name,value,set,min,max,step])=><label key={name}>{name}<b>{value}</b><input type="range" min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>)}</div>
  <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
