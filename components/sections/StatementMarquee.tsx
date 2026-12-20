@@ -16,6 +16,19 @@ const labels: Record<string, string> = {
   "ecommerce-development": "Ecommerce",
 };
 
+const examples: Record<string, string> = {
+  "ai-automation": "Route new leads",
+  "ai-agent-development": "Review sales calls",
+  "website-development": "Capture enquiries",
+  "software-development": "Track approvals",
+  "mobile-app-development": "Dispatch field teams",
+  "saas-development": "Onboard subscribers",
+  "crm-dashboard-development": "Spot overdue deals",
+  "api-integration": "Sync orders",
+  "digital-marketing": "Track ad leads",
+  "ecommerce-development": "Manage returns",
+};
+
 export function StatementMarquee() {
   return (
     <nav id="services" style={{scrollMarginTop:96}} className="ag-directory" aria-label="Explore services">
@@ -28,7 +41,7 @@ export function StatementMarquee() {
           <li key={slug}>
             <Link href={`/services/${slug}`} prefetch={false}>
               <span><Icon name={icon} /></span>
-              {labels[slug] ?? title}
+              <div>{labels[slug] ?? title}<small>{examples[slug]}</small></div>
               <Icon name="arrow" className="ag-dir-arrow" />
             </Link>
           </li>

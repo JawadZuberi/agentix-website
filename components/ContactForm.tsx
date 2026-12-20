@@ -35,9 +35,12 @@ export function ContactForm() {
   async function onSubmit(data: ContactInput) {
     setStatus("sending");
     setServerError(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
@@ -49,7 +52,11 @@ export function ContactForm() {
       reset();
     } catch {
       setStatus("error");
-      setServerError("We couldn’t confirm your message. Your details are still here. Try again or email");
+      setServerError(controller.signal.aborted
+        ? "Confirmation timed out. Your message may have been sent. To check, email"
+        : "We couldn’t confirm your message. Your details are still here. Try again or email");
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 
@@ -71,8 +78,7 @@ export function ContactForm() {
           Enquiry submitted.
         </h3>
         <p className="mt-2 max-w-sm text-muted">
-          Thanks — we&rsquo;ll get back to you within one business day. Want to add
-          more detail?
+          We’ll review your request and email you to arrange a call.
         </p>
         <button
           onClick={() => setStatus("idle")}

@@ -9,12 +9,12 @@ export function Hero() {
         <div className="ag-intro-copy">
           <span className="ag-kicker">Agentix Solution</span>
           <h1 id="home-title">
-            AI automation that moves your <em>business forward.</em>
+            Turn sales calls into <em>follow-ups.</em>
           </h1>
-          <p>We build AI agents and custom software that connect your tools, cut manual work and help your team respond faster.</p>
+          <p>Our AI agents flag risky promises, draft replies and assign next steps in your CRM. Your team approves what goes out.</p>
           <div className="ag-choices">
             <a href="#contact">Request a free consultation <span aria-hidden="true">→</span></a>
-            <a href="#services">Explore solutions <span aria-hidden="true">↓</span></a>
+            <a href="#services">See all services <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <FollowUp />
@@ -28,3 +28,4 @@ export function Hero() {
     </div>
   );
 }
+

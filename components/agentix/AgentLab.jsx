@@ -159,6 +159,7 @@ function Workflow({active, onChange}) {
 }
 
 export default function AgentLab(){
+ const [showCore,setShowCore]=useState(false);
  const [active,setActive]=useState(0),[paused,setPaused]=useState(true);
  const [volume,setVolume]=useState(800),[minutes,setMinutes]=useState(8),[share,setShare]=useState(50),[rate,setRate]=useState(25),[cost,setCost]=useState(500);
  const root=useRef(null),sample=useRef(null);
@@ -172,22 +173,36 @@ export default function AgentLab(){
   const ctx=gsap.context(()=>{gsap.from(sample.current,{y:14,opacity:.15,duration:.48,ease:"power2.out"})},root);
   return ()=>ctx.revert();
  },[active,paused]);
+ const [source,check,owner,tool,task]=routes[active];
  const a=agents[active],hours=volume*minutes*share/6000;
  const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
  return <div ref={root} className="ax" style={{"--tone":a[7],"--role":a[7]}} data-still={paused}>
  <section className="ax-stage" id="agents">
  <div className="ax-content">
  <small>01　/　Interactive agent lab</small>
- <h2>Meet your<br/><em>AI workforce.</em></h2>
- <p>Choose a role to see how an agent turns a customer conversation into a decision your team can review.</p>
+ <h2>See what each<br/><em>agent catches.</em></h2>
+ <p>{a[2]}</p>
  <div className="ax-tabs">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
  <div className="ax-example" id="sample" ref={sample} aria-live="polite">
   <small>{a[0]} · Sample request</small>
   <blockquote>“{a[3]}”</blockquote>
-  <strong>{a[4]}</strong><p>{a[5]}</p>
+  <strong>{a[4]}</strong>
  </div>
  </div>
- <div className="ax-visual"><div className="ax-symbol" aria-hidden="true"><Icon name={["search","mobile","agent","bolt","crm","stack"][active]} width={30} height={30}/></div><Core active={active} paused={paused}/><button className="ax-motion" onClick={()=>setPaused(!paused)}>{paused?"▷ Play":"Ⅱ Pause"} motion</button></div>
+ <div className="ax-preview">
+  {!showCore ? <div className="ax-ticket" aria-live="polite">
+   <header><Icon name={["search","mobile","agent","bolt","crm","stack"][active]} width={24} height={24}/>
+    <strong>{tool} · Sample task</strong></header>
+   <h3>{task}</h3>
+   <dl>{[["Source",source],["Check",check],["Owner",owner]].map(([key,value])=>
+    <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+   <p>{a[5]}</p>
+   <a href="#flow">Review this request →</a>
+  </div> : <div className="ax-visual"><div className="ax-symbol" aria-hidden="true"><Icon name={["search","mobile","agent","bolt","crm","stack"][active]} width={30} height={30}/></div><Core active={active} paused={paused}/><button className="ax-motion" onClick={()=>setPaused(!paused)}>{paused?"▷ Play":"Ⅱ Pause"} motion</button></div>}
+  <button className="ax-view" aria-pressed={showCore} onClick={()=>setShowCore(!showCore)}>
+   {showCore?"Back to sample task":"View 3D model"}
+  </button>
+ </div>
  </section>
 
  <Workflow active={active} onChange={setActive}/>

@@ -35,8 +35,8 @@ export function ProjectExamples({preview=false}){
     </div>
     <div className="end-board">
      <div className="end-switch" role="group" aria-label="Workflow type">
-      <button aria-pressed={!assisted} onClick={()=>setAssisted(false)}>Manual</button>
-      <button aria-pressed={assisted} onClick={()=>setAssisted(true)}>Agent-assisted</button>
+      <button aria-pressed={!assisted} onClick={()=>setAssisted(false)}>Before</button>
+      <button aria-pressed={assisted} onClick={()=>setAssisted(true)}>With AI</button>
      </div>
      <ol aria-live="polite" aria-label={sector+" workflow"}>
       {(assisted?automated:manual).map((step,i)=><li key={step}><span>0{i+1}</span>{step}</li>)}
@@ -66,7 +66,7 @@ export function Consultation({children}){
  return <section id="contact" className="end-zone">
   <div className="end-wrap end-grid">
    <div><small>07　/　Consultation</small><h2>Request a <em>free consultation.</em></h2>
-   <p>Tell us about the work you want to automate or the software you need. We’ll review your request and follow up to arrange a call.</p>
+   <p>Describe one task that slows your team down and the tools you use. Include your time zone and a convenient time to talk. We’ll email you to agree on a call time.</p>
    <a href="mailto:info@agentixsolution.com">info@agentixsolution.com</a></div>
    <div className="end-board">{children || <Draft/>}</div>
   </div>

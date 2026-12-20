@@ -74,7 +74,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
     target.setAttribute("tabindex","-1");
     target.focus({preventScroll:true});
   }
-  const demos = sections.map(([id,label,hint])=>
+  const demos = sections.filter(([id]) => preview || id !== "services").map(([id,label,hint])=>
     <a key={id} href={(local?"":"/")+"#"+id}
        onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>
       {label}<span>{hint}</span>
