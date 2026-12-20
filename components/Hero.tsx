@@ -7,20 +7,20 @@ export function Hero() {
     <div className="ag-scene">
       <section className="ag-intro" aria-labelledby="home-title">
         <div className="ag-intro-copy">
-          <span className="ag-kicker">Agentix Solution</span>
+          <span className="ag-kicker">AI agents &amp; automation</span>
           <h1 id="home-title">
-            AI automation that moves your <em>business forward.</em>
+            Turn sales calls into <em>follow-ups.</em>
           </h1>
-          <p>We build AI agents and custom software that connect your tools, cut manual work and help your team respond faster.</p>
+          <p>Agentix turns customer requests into CRM tasks, flags risky promises and drafts replies for your team to approve.</p>
           <div className="ag-choices">
-            <a href="#contact">Request a free consultation <span aria-hidden="true">→</span></a>
-            <a href="#services">Explore solutions <span aria-hidden="true">↓</span></a>
+            <a href="#contact">Free consultation <span aria-hidden="true">→</span></a>
+            <a href="#agents">Try the demo <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <FollowUp />
         <ul className="ag-benefits" aria-label="What your team gets">
-          <li>Follow-ups assigned to a clear owner</li>
-          <li>Human review before approval</li>
+          <li>A named owner for each task</li>
+          <li>Human review before sending</li>
           <li>Source code and documentation</li>
         </ul>
       </section>
@@ -28,3 +28,4 @@ export function Hero() {
     </div>
   );
 }
+

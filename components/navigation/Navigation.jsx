@@ -24,23 +24,28 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   const mobile = useRef(null);
   const serviceButton = useRef(null);
   const local = preview || pathname === "/";
+  const inServices = current==="services" || pathname==="/services" || pathname.startsWith("/services/");
+  const inLab = Boolean(current) && current!=="contact" && (!inServices || preview);
+  const contactState = pathname==="/contact" ? "page" : current==="contact" ? "location" : undefined;
+  const focusEdge = useRef(null);
   const pages = links.filter(item => item.href !== "/contact");
   useEffect(() => {
     const el = bar.current;
     let frame = 0;
-    const targets = local ? sections.map(([id])=>document.getElementById(id)) : [];
+    const targets = local ? [...sections.map(([id])=>id), "contact"] : [];
     function sync(){
       frame = 0;
       const max = document.documentElement.scrollHeight - innerHeight;
       el.style.setProperty("--progress",Math.max(0,Math.min(1,scrollY/Math.max(1,max))));
       el.toggleAttribute("data-floating",scrollY > 16);
       const marker = Math.min(innerHeight*.42,310);
-      const active = targets.find(node=>{
+      const active = targets.find(id=>{
+        const node = document.getElementById(id);
         if(!node) return false;
         const box = node.getBoundingClientRect();
         return box.top <= marker && box.bottom > marker;
       });
-      setCurrent(active?.id || "");
+      setCurrent(active || "");
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
     const events = new AbortController();
@@ -60,11 +65,45 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
 
   function close(){setPanel("")}
   function toggle(name){setPanel(old=>old===name?"":name)}
-  function escape(e){
+  // Keep native disclosure and Tab behaviour. Arrow keys are optional shortcuts.
+  function items(id){
+    return Array.from(document.getElementById(id).querySelectorAll("a,summary"))
+      .filter(item=>item.getClientRects().length);
+  }
+  useEffect(()=>{
+    if(!panel || !focusEdge.current)return;
+    const {id,last}=focusEdge.current;
+    focusEdge.current=null;
+    items(id).at(last ? -1 : 0)?.focus();
+  },[panel]);
+  function navigate(e){
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
     if(e.key==="Escape" && panel){
       (panel==="mobile"?mobile:panel==="services"?serviceButton:desktop).current?.focus();
       close();
+      return;
     }
+    const arrow = e.key==="ArrowDown" || e.key==="ArrowUp";
+    const id = e.target.getAttribute("aria-controls");
+    if(id && arrow){
+      e.preventDefault();
+      const last=e.key==="ArrowUp";
+      if(e.target.getAttribute("aria-expanded")==="true"){
+        items(id).at(last ? -1 : 0)?.focus();
+      } else {
+        focusEdge.current={id,last};
+        setPanel(id==="ag-phone" ? "mobile" : id==="ag-list" ? "desktop" : "services");
+      }
+      return;
+    }
+    const list=e.target.closest(".ag-drop");
+    if(!list || !(arrow || e.key==="Home" || e.key==="End"))return;
+    const links=items(list.id);
+    const index=links.indexOf(e.target);
+    if(index<0)return;
+    e.preventDefault();
+    const next=e.key==="Home" ? 0 : e.key==="End" ? -1 : (index+(e.key==="ArrowUp"?-1:1))%links.length;
+    links.at(next)?.focus();
   }
   function jump(e,id){
     close();
@@ -74,7 +113,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
     target.setAttribute("tabindex","-1");
     target.focus({preventScroll:true});
   }
-  const demos = sections.map(([id,label,hint])=>
+  const demos = sections.filter(([id]) => preview || id !== "services").map(([id,label,hint])=>
     <a key={id} href={(local?"":"/")+"#"+id}
        onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>
       {label}<span>{hint}</span>
@@ -91,14 +130,14 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
       {label}
     </Anchor>);
   return (
-    <header ref={bar} className="ag-top" onKeyDown={escape}>
+    <header ref={bar} className="ag-top" onKeyDown={navigate}>
       <div className="ag-shell">
         <div className="ag-brand" onClickCapture={close}>{brand}</div>
         <nav className="ag-wide" aria-label="Main">
           <div className="ag-chooser" onBlur={e=>{
             if(!e.currentTarget.contains(e.relatedTarget)) close();
           }}>
-            <button ref={desktop} onClick={()=>toggle("desktop")} aria-expanded={panel==="desktop"} aria-controls="ag-list">
+            <button ref={desktop} data-active={inLab || undefined} onClick={()=>toggle("desktop")} aria-expanded={panel==="desktop"} aria-controls="ag-list">
               Agent lab <i aria-hidden="true">⌄</i>
             </button>
             <div hidden={panel!=="desktop"} id="ag-list" className="ag-drop">{demos}</div>
@@ -106,16 +145,16 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
           {!preview && <div className="ag-catalog" onBlur={e=>{
             if(!e.currentTarget.contains(e.relatedTarget)) close();
           }}>
-            <button ref={serviceButton} aria-expanded={panel==="services"} aria-controls="service-menu" onClick={()=>toggle("services")}>Services <i aria-hidden="true">⌄</i></button>
+            <button ref={serviceButton} data-active={inServices || undefined} aria-expanded={panel==="services"} aria-controls="service-menu" onClick={()=>toggle("services")}>Services <i aria-hidden="true">⌄</i></button>
             <div id="service-menu" hidden={panel!=="services"} className="ag-drop ag-menu">
               <div className="ag-menu-links">{panel==="services" && catalog}</div>
-              <Anchor href="/services" onClick={close}>Compare all services →</Anchor>
+              <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>
             </div>
           </div>}
           {preview ? sections.slice(3).map(([id,label])=>
             <a key={id} href={"#"+id} onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>{label}</a>) : routes}
         </nav>
-        <Anchor className="ag-start" href={contact} onClick={close}>Free consultation <span aria-hidden="true">→</span></Anchor>
+        <Anchor className="ag-start" href={contact} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation <span aria-hidden="true">→</span></Anchor>
         <button className="ag-toggle" ref={mobile} aria-expanded={panel==="mobile"} aria-controls="ag-phone"
           aria-label={panel==="mobile"?"Close navigation":"Open navigation"} onClick={()=>toggle("mobile")}>
           <i/><i/>
@@ -123,12 +162,12 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
         <div className="ag-progress" aria-hidden="true"/>
       </div>
       <nav hidden={panel!=="mobile"} className="ag-drop ag-phone" id="ag-phone" aria-label="Mobile" data-lenis-prevent="">
-        {!preview && <details key={panel}><summary>Services</summary>
+        <Anchor className="ag-phone-cta" href={contact} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation →</Anchor>
+        {!preview && <details key={panel}><summary data-active={inServices || undefined}>Services</summary>
           <div className="ag-menu-links">{panel==="mobile" && catalog}</div>
-          <Anchor href="/services" onClick={close}>Compare all services →</Anchor>
+          <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>
         </details>}
         {demos}{routes}
-        <Anchor href={contact} onClick={close}>Free consultation →</Anchor>
       </nav>
     </header>
   );

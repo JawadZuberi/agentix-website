@@ -34,14 +34,15 @@ export default function IntegrationOrbit({ paused, toggle }) {
     const tiles = [...root.querySelectorAll("button")];
     const wires = [...root.querySelectorAll("line")];
     const pulse = root.querySelector("circle");
+    let points = [];
     let progress = 0;
     let visible = false;
     let hover = false;
     let focused = false;
 
-    function draw() {
+    function draw(updatePositions=true) {
       // Project a tilted circular orbit, keeping icon faces readable.
-      const points = tiles.map((tile, i) => {
+      if(updatePositions) points = tiles.map((tile, i) => {
         const a = angle.current + i * Math.PI / 3;
         const depth = Math.sin(a) * .54;
         const scale = 1 / (1 - depth * .24);
@@ -64,7 +65,11 @@ export default function IntegrationOrbit({ paused, toggle }) {
       const dt = Math.min(delta, 48);
       if (!hover && !focused) angle.current += dt * .00009;
       progress = (progress + dt / 2600) % 1;
-      draw();
+      draw(!hover && !focused);
+    }
+    function sync(){
+      if(visible && !document.hidden && !events.signal.aborted) gsap.ticker.add(tick);
+      else gsap.ticker.remove(tick);
     }
     draw();
     if (paused) return;
@@ -72,6 +77,7 @@ export default function IntegrationOrbit({ paused, toggle }) {
       visible = e.isIntersecting;
       hover = root.matches(":hover");
       focused = root.matches(":focus-within");
+      sync();
     });
     observer.observe(root);
     const events = new AbortController();
@@ -80,7 +86,7 @@ export default function IntegrationOrbit({ paused, toggle }) {
     root.addEventListener("pointerleave", () => { hover = false; }, opts);
     root.addEventListener("focusin", () => { focused = true; }, opts);
     root.addEventListener("focusout", () => { focused = false; }, opts);
-    gsap.ticker.add(tick);
+    document.addEventListener("visibilitychange", sync, opts);
     return () => {
       events.abort();
       observer.disconnect();

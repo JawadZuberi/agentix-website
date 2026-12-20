@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import dynamic from "next/dynamic";
 import { PageHeader } from "@/components/PageHeader";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
 import { WorkCard } from "@/components/WorkCard";
-import { Aurora } from "@/components/ui/Aurora";
 import { SectionDivider } from "@/components/ui/SectionDivider";
 import { services, cases } from "@/lib/content";
 import { site } from "@/lib/site";
 import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
 
-const BlobAccent = dynamic(() => import("@/components/three/SectionBlob"));
+const workflows: Record<string, string[]> = {
+  "ai-automation": ["Lead arrives", "Match region", "Assign a rep"],
+  "ai-agent-development": ["Read transcript", "Flag a promise", "Request manager review"],
+  "website-development": ["Visit service page", "Send enquiry", "Create CRM record"],
+  "software-development": ["Submit expense", "Check spending limit", "Route for approval"],
+  "mobile-app-development": ["Receive work order", "Upload site photos", "Confirm completion"],
+  "saas-development": ["Start trial", "Invite teammates", "Choose a plan"],
+  "crm-dashboard-development": ["Find stalled deals", "Identify owners", "Queue follow-ups"],
+  "api-integration": ["Receive order", "Validate stock code", "Update inventory"],
+  "digital-marketing": ["Click search ad", "Request a quote", "Attribute the lead"],
+  "ecommerce-development": ["Request a return", "Check eligibility", "Issue return label"],
+};
 
 const summaries: Record<string, string> = {
   "ai-automation": "Automate lead routing, reporting and follow-ups across your existing tools. Explore workflow design and human approval steps.",
@@ -92,12 +101,7 @@ export default async function ServiceDetailPage({ params }: Params) {
         dangerouslySetInnerHTML={jsonLdScript(breadcrumb)}
       />
 
-      {/* Hero with floating 3D accent */}
-      <div className="relative overflow-hidden">
-        <Aurora className="absolute inset-0 -z-10" intensity="soft" />
-        <div className="pointer-events-none absolute right-0 top-24 -z-0 h-[28rem] w-[28rem] opacity-70">
-          <BlobAccent />
-        </div>
+      <div className="relative">
         <PageHeader
           eyebrow={`Services / ${service.title}`}
           title={service.title}
@@ -107,6 +111,21 @@ export default async function ServiceDetailPage({ params }: Params) {
           <p className="max-w-2xl text-lg leading-relaxed text-muted">
             {service.description}
           </p>
+          {workflows[service.slug] && (
+            <figure className="mt-8 rounded-3xl border border-line bg-white p-5 sm:p-7">
+              <figcaption className="mb-4 flex items-center gap-3 font-semibold">
+                <Icon name={service.icon} /> Example workflow
+              </figcaption>
+              <ol className="grid gap-3 sm:grid-cols-3">
+                {workflows[service.slug].map((step, index) => (
+                  <li key={step} className="flex items-center gap-3 rounded-xl bg-indigo-50 p-4 font-medium text-indigo-950 even:bg-purple-50 last:bg-orange-50">
+                    <span className="text-gradient font-bold">0{index + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </figure>
+          )}
         </div>
       </div>
 
