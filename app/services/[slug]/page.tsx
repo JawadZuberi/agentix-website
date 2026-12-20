@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { workflows } from "@/lib/workflows";
-import { playbooks } from "@/lib/playbooks";
+import { PageHeader } from "@/components/PageHeader";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
@@ -91,29 +90,23 @@ export default async function ServiceDetailPage({ params }: Params) {
         dangerouslySetInnerHTML={jsonLdScript(breadcrumb)}
       />
 
-      <header className="container-x sd-hero">
-        <div>
-          <Link href="/services">← All services</Link>
-          <h1>{service.title}</h1>
-          <p>{service.description}</p>
-          <nav aria-label="On this service page">
-            <a href="#agent-demo">Try the agent ↓</a>
-            <a href="#roi">Estimate ROI</a>
-            <a href="#implementation">Our process</a>
-            <a href="#included">Deliverables</a>
+      <div className="relative">
+        <PageHeader
+          eyebrow={`Services / ${service.title}`}
+          title={service.title}
+          intro={service.tagline}
+        />
+        <div className="container-x -mt-2">
+          <p className="max-w-2xl text-lg leading-relaxed text-muted">
+            {service.description}
+          </p>
+          <nav aria-label="On this service page" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-indigo-800">
+            <a href="#agent-demo" className="py-3 hover:underline">Try the agent ↓</a>
+            <a href="#implementation" className="py-3 hover:underline">Implementation process ↓</a>
+            <a href="#included" className="py-3 hover:underline">What’s included ↓</a>
           </nav>
         </div>
-        <div className="sd-blueprint">
-          <div className="sd-label">The business problem</div>
-          <p>{playbooks[slug].problem}</p>
-          <ol>{workflows[slug].map((step, i) => (
-            <li key={step}>
-              <span><Icon name={i === 1 ? service.icon : i === 0 ? "stack" : "arrow"} className="size-5" /></span>
-              {step}
-            </li>
-          ))}</ol>
-        </div>
-      </header>
+      </div>
       <ServiceGuide slug={service.slug} />
 
       {/* What this service includes */}
@@ -137,15 +130,29 @@ export default async function ServiceDetailPage({ params }: Params) {
         </div>
       </section>
 
-      <section className="container-x sd-guide sd-handover">
-        <h2>What you receive</h2>
-        <ul>{playbooks[slug].deliverables.map(item => <li key={item}>{item}</li>)}</ul>
-        <h3>Best for</h3>
-        <p>{service.bestFor}</p>
-        <h2>Common questions</h2>
-        {playbooks[slug].faq.map(([question, answer]) => (
-          <details key={question}><summary>{question}</summary><p>{answer}</p></details>
-        ))}
+      {/* Benefits + best for */}
+      <section className="container-x grid gap-5 py-12 md:grid-cols-[1.4fr_1fr]">
+        <Reveal>
+          <div className="card-hover h-full rounded-3xl border border-line bg-surface/40 p-8">
+            <p className="text-xs uppercase tracking-wider text-faint">Benefits</p>
+            <ul className="mt-5 space-y-4">
+              {service.benefits.map((b) => (
+                <li key={b} className="flex items-start gap-3 text-lg leading-relaxed text-fg">
+                  <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-grad" />
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <div className="card-hover shine flex h-full flex-col justify-center overflow-hidden rounded-3xl border-grad p-8">
+            <p className="text-xs uppercase tracking-wider text-faint">Best for</p>
+            <p className="mt-3 text-xl font-medium leading-relaxed text-gradient">
+              {service.bestFor}
+            </p>
+          </div>
+        </Reveal>
       </section>
 
       {related.length > 0 && (
@@ -181,7 +188,7 @@ export default async function ServiceDetailPage({ params }: Params) {
               Let&rsquo;s scope your {service.title.toLowerCase()} project.
             </h2>
           </div>
-          <Button href={`/contact?service=${slug}#enquiry`} arrow>
+          <Button href="/contact" arrow>
             {service.cta}
           </Button>
         </div>

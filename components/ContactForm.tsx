@@ -16,10 +16,7 @@ const field =
 const labelCls = "mb-2 block text-sm font-medium text-fg";
 const errorCls = "mt-1.5 text-sm text-[var(--color-error-text)]";
 
-export function ContactForm({initialService = "", initialMessage = ""}: {
-  initialService?: string;
-  initialMessage?: string;
-} = {}) {
+export function ContactForm() {
   const lastBrief = useRef("");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle"
@@ -36,9 +33,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
     getValues,
     setValue,
     formState: { errors },
-  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema),
-    defaultValues: { service: initialService, message: initialMessage },
-  });
+  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) });
 
   useEffect(() => {
     if (status === "success") successHeadingRef.current?.focus();
@@ -207,21 +202,6 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
           )}
         </div>
 
-            <div className="mt-4">
-              <label className={labelCls} htmlFor="service">
-                Service
-              </label>
-              <select id="service" className={field}  {...register("service")}>
-                <option value="">
-                  Select a service
-                </option>
-                {serviceOptions.map((s) => (
-                  <option key={s} value={s} className="bg-surface text-fg">
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
         <details className="mt-4 border-t border-line">
           <summary className="cursor-pointer py-3 text-sm font-medium text-fg focus-visible:outline-2">
             More details (optional)
@@ -253,6 +233,21 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
                 placeholder="Company Inc."
                 {...register("company")}
               />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="service">
+                Service
+              </label>
+              <select id="service" className={field} defaultValue="" {...register("service")}>
+                <option value="">
+                  Select a service
+                </option>
+                {serviceOptions.map((s) => (
+                  <option key={s} value={s} className="bg-surface text-fg">
+                    {s}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className={labelCls} htmlFor="budget">

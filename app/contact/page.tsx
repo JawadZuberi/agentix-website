@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { PageHeader } from "@/components/PageHeader";
-import { serviceAgents } from "@/lib/serviceAgents";
 import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
 import { Counter } from "@/components/Counter";
@@ -49,9 +48,9 @@ const steps = [
 ];
 
 const stats = [
-  { to: cases.length, suffix: "", label: "Project concepts" },
+  { to: cases.length, suffix: "", label: "Projects shipped" },
   { to: services.length, suffix: "", label: "Service areas" },
-  { to: Object.keys(serviceAgents).length, suffix: "", label: "Service demos" },
+  { to: 1, prefix: "<", suffix: " day", label: "Avg. first reply" },
 ];
 
 /** Minimal inline icons for contact methods. */
@@ -98,17 +97,7 @@ function MethodIcon({ name }: { name: string }) {
   );
 }
 
-export default async function ContactPage({searchParams}: {
-  searchParams: Promise<{service?: string | string[]; sample?: string | string[]}>;
-}) {
-  const params = await searchParams;
-  const selected = services.find(item => item.slug === params.service);
-  const agent = selected && serviceAgents[selected.slug];
-  const sample = params.sample === "0" || params.sample === "1"
-    ? agent?.examples[Number(params.sample)] : undefined;
-  const brief = selected && agent
-    ? `I’m interested in ${selected.title}. I’d like to discuss how the ${agent.name.toLowerCase()}${sample ? " (" + sample.label + ")" : ""} could fit our process.`
-    : "";
+export default function ContactPage() {
   return (
     <>
       {/* floating 3D accent */}
@@ -228,7 +217,7 @@ export default async function ContactPage({searchParams}: {
           <Reveal delay={0.12}>
             <div className="mt-8 flex items-center gap-3">
               <span className="text-sm text-faint">Follow</span>
-              {Object.entries(site.social).filter(([, href]) => Boolean(href)).map(([key, href]) => (
+              {Object.entries(site.social).map(([key, href]) => (
                 <a
                   key={key}
                   href={href}
@@ -256,7 +245,7 @@ export default async function ContactPage({searchParams}: {
               The more you share, the sharper our first response.
             </p>
             <div className="glow mt-6 rounded-3xl">
-              <div id="enquiry" className="scroll-mt-32"><ContactForm key={brief} initialService={selected?.title} initialMessage={brief} /></div>
+              <ContactForm />
             </div>
           </div>
         </Reveal>
@@ -264,4 +253,3 @@ export default async function ContactPage({searchParams}: {
     </>
   );
 }
-

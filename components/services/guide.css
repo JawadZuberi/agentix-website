@@ -3,10 +3,10 @@
 .sd-guide h2,.sd-guide h3{font-family:var(--font-display,Arial),sans-serif;font-weight:600;line-height:1.14}
 .sd-guide h2{font-size:clamp(32px,4vw,54px);letter-spacing:-.05em;margin:10px 0}
 .sd-guide h3{font-size:21px;letter-spacing:-.025em;margin-bottom:8px}
-.sd-guide :where(p){color:#514e63;line-height:1.65;font-size:16px}
+.sd-guide p{color:#514e63;line-height:1.65;font-size:16px}
 .sd-guide .sd-note{max-width:72ch}
 .sd-guide .sd-label{color:#5132a1;font-weight:650;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
-.sd-demo,.sd-value,.sd-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sd-demo,.sd-value,.sd-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .sd-demo{margin:24px 0;border-radius:26px;overflow:hidden;border:1px solid #dedbea;box-shadow:0 14px 42px #25145c09}
 .sd-source,.sd-result{display:flex;flex-direction:column;gap:20px;padding:clamp(20px,3vw,40px)}
 .sd-source{background:linear-gradient(130deg,#efefff,#faf6ff 65%,#fff3eb)}
@@ -15,55 +15,18 @@
 .sd-guide .sd-input{font-size:clamp(17px,1.5vw,21px);line-height:1.5;letter-spacing:-.018em;color:#221e32}
 .sd-choices,.sd-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sd-actions{margin-top:auto}
-:is(.sd-actions,.sd-choices) button{cursor:pointer;font-weight:600;font-size:14px;line-height:1.35;border-radius:32px;min-height:44px;padding:10px 16px;background:white;color:#372661;border:1px solid #cdc6e0}
-:is(.sd-actions,.sd-choices) button:hover{border-color:#5a3eaa;background:#f0edff}
-:is(.sd-actions,.sd-choices) button[aria-pressed=true]{background:#1c192d;color:white;border-color:#1c192d}
-.sd-actions button.sd-primary{color:white;background:linear-gradient(110deg,#343bb0,#802382);border:0}
-.sd-actions button.sd-primary:hover{background:#422684}
+.sd-demo button{cursor:pointer;font-weight:600;font-size:14px;line-height:1.35;border-radius:32px;min-height:44px;padding:10px 16px;background:white;color:#372661;border:1px solid #cdc6e0}
+.sd-demo button:hover{border-color:#5a3eaa;background:#f0edff}
+.sd-demo button[aria-pressed=true]{background:#1c192d;color:white;border-color:#1c192d}
+.sd-demo .sd-primary{color:white;background:linear-gradient(110deg,#343bb0,#802382);border:0}
+.sd-demo .sd-primary:hover{background:#422684}
 .sd-guide :focus-visible{outline:3px solid #4b39ad;outline-offset:3px}
 .sd-value{gap:24px;padding:14px 0 44px;margin-bottom:46px;border-bottom:1px solid #e5e1ec}
 .sd-value>div{border-left:3px solid #7161ce;padding-left:18px}
 .sd-value>div+div{border-color:#ec7947}
+.sd-steps{gap:24px 36px;margin:26px 0;list-style:none;padding:0}
+.sd-steps li{display:flex;gap:14px;border-top:1px solid #e6e3ef;padding-top:22px}
+.sd-steps span{font-size:14px;font-weight:650;color:#5832a4;padding-top:2px}
 .sd-guide a{display:inline-flex;align-items:center;min-height:44px;color:#503193;font-weight:600}
 .sd-guide a:hover{text-decoration:underline}
-@media(max-width:800px){.sd-demo,.sd-value,.sd-steps{grid-template-columns:minmax(0,1fr)}.sd-guide :where(p){font-size:15px}:is(.sd-actions,.sd-choices) button{font-size:13px;padding:10px 13px}}
-
-.sd-hero{padding-top:clamp(124px,12vw,180px);display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center}
-.sd-hero a{color:#493095;font-weight:600;font-size:14px}
-.sd-hero h1{font:650 clamp(38px,4.6vw,74px)/1.04 var(--font-display,Arial),sans-serif;letter-spacing:-.055em;margin:18px 0;overflow-wrap:anywhere}
-.sd-hero p{font-size:17px;line-height:1.6;color:#48465a}
-.sd-hero nav{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:20px}
-.sd-hero nav a{display:flex;align-items:center;min-height:44px}
-.sd-hero nav a:first-child{background:#1c192e;color:white;border-radius:26px;padding:0 18px}
-.sd-hero a:hover{text-decoration:underline}
-.sd-blueprint{padding:clamp(20px,3vw,40px);background:radial-gradient(circle at top right,#ffede5,transparent 52%),linear-gradient(130deg,#f1edff,white);border:1px solid #e6e0f2;border-radius:26px}
-.sd-blueprint .sd-label{font-size:13px;color:#522fa1;font-weight:650}
-.sd-blueprint p{margin:10px 0 20px;color:#211936;font-weight:550}
-.sd-blueprint li{display:flex;align-items:center;gap:15px;font-size:15px;font-weight:600;position:relative}
-.sd-blueprint li+li{margin-top:18px}
-.sd-blueprint li+li::before{content:"";position:absolute;bottom:100%;height:18px;left:20px;border-left:2px dotted #9788cb}
-.sd-blueprint span{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#fff;border:1px solid #e1dcef;border-radius:13px;color:#383abb}
-.sd-blueprint li:nth-child(2) span{background:linear-gradient(120deg,#343bb0,#91318c);color:white}
-.sd-blueprint li:last-child span{color:#bd4113}
-.sd-comparison{gap:12px;margin:28px 0 12px}
-.sd-comparison>div{padding:22px;background:#f6f5fa;border-radius:18px}
-.sd-comparison>div+div{background:#eeefff}
-.sd-steps{padding:0;margin:24px 0 36px}
-.sd-guide summary{display:flex;align-items:center;gap:15px;cursor:pointer;list-style:none;border-top:1px solid #dfdce9;font-size:18px;line-height:1.35;font-weight:600;padding:18px 4px}
-.sd-guide summary::-webkit-details-marker{display:none}
-.sd-guide summary:after{content:"+";color:#503193;margin-left:auto;font-size:23px}
-.sd-guide details[open]>summary:after{content:"−"}
-.sd-guide details p{max-width:78ch;padding:0 4px 22px}
-.sd-steps span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#f0edff;color:#523190;font-size:14px;flex:none}
-.sd-steps details[open] span{background:#503193;color:white}
-.sd-steps details p{margin-left:53px}
-.sd-tools,.sd-handover ul{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-.sd-tools li{background:#f1effa;padding:8px 14px;border-radius:20px;font-size:14px}
-.sd-handover ul{margin-bottom:28px}
-.sd-handover li{padding:18px;flex:1 1 230px;border:1px solid #dfdbea;border-radius:14px;font-weight:550}
-.sd-handover h2:last-of-type{margin:40px 0 20px}
-.sd-handover.sd-guide{margin-top:0}
-.sd-feedback{scroll-margin-top:120px;border-radius:6px}
-.sd-source,.sd-result{min-width:0}
-@media(max-width:900px){.sd-hero{grid-template-columns:100%;gap:22px}.sd-comparison{grid-template-columns:100%}.sd-hero h1{font-size:clamp(32px,8.2vw,52px)}}
-@media(max-width:500px){.sd-steps details p{margin-left:0}.sd-demo .sd-source,.sd-demo .sd-result{padding:15px}}
+@media(max-width:800px){.sd-demo,.sd-value,.sd-steps{grid-template-columns:minmax(0,1fr)}.sd-guide p{font-size:15px}.sd-demo button{font-size:13px;padding:10px 13px}}
