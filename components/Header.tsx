@@ -8,8 +8,11 @@ import Navigation from "./navigation/Navigation";
 
 export function Header() {
   const pathname = usePathname();
+  const service = pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1];
+  const contact = service ? `/contact?service=${service}#enquiry` : pathname === "/" ? "#contact" : "/contact";
   return (
     <Navigation key={pathname} pathname={pathname} links={nav}
-      brand={<Logo />} Anchor={Link} contact={pathname === "/" ? "#contact" : "/contact"} preview={false} />
+      brand={<Logo />} Anchor={Link} contact={contact} preview={false} />
   );
 }
+
