@@ -7,7 +7,8 @@ import "./navigation.css";
 import "./services-menu.css";
 
 const sections = [
-  ["agents","AI agents","Explore six roles"],
+  ["agents","Product demos","Try five simulations"],
+  ["roles","Agent roles","Explore six roles"],
   ["flow","Workflow","Approve or hold a request"],
   ["integrations","Integrations","Trace an app connection"],
   ["value","Calculator","Estimate time saved"],
@@ -138,7 +139,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
             if(!e.currentTarget.contains(e.relatedTarget)) close();
           }}>
             <button ref={desktop} data-active={inLab || undefined} onClick={()=>toggle("desktop")} aria-expanded={panel==="desktop"} aria-controls="ag-list">
-              Agent lab <i aria-hidden="true">⌄</i>
+              Demos <i aria-hidden="true">⌄</i>
             </button>
             <div hidden={panel!=="desktop"} id="ag-list" className="ag-drop">{demos}</div>
           </div>

@@ -11,10 +11,10 @@ export function Hero() {
           <h1 id="home-title">
             Turn sales calls into <em>follow-ups.</em>
           </h1>
-          <p>Agentix turns customer requests into CRM tasks, flags risky promises and drafts replies for your team to approve.</p>
+          <p>Our AI agents flag risky promises, draft replies and turn customer requests into CRM tasks for your team to review.</p>
           <div className="ag-choices">
             <a href="#contact">Free consultation <span aria-hidden="true">→</span></a>
-            <a href="#agents">Try the demo <span aria-hidden="true">↓</span></a>
+            <a href="#agents">Try a demo <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <FollowUp />
