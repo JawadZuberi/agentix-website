@@ -11,18 +11,7 @@ import { services, cases } from "@/lib/content";
 import { site } from "@/lib/site";
 import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
 
-const workflows: Record<string, string[]> = {
-  "ai-automation": ["Lead arrives", "Match region", "Assign a rep"],
-  "ai-agent-development": ["Read transcript", "Flag a promise", "Request manager review"],
-  "website-development": ["Visit service page", "Send enquiry", "Create CRM record"],
-  "software-development": ["Submit expense", "Check spending limit", "Route for approval"],
-  "mobile-app-development": ["Receive work order", "Upload site photos", "Confirm completion"],
-  "saas-development": ["Start trial", "Invite teammates", "Choose a plan"],
-  "crm-dashboard-development": ["Find stalled deals", "Identify owners", "Queue follow-ups"],
-  "api-integration": ["Receive order", "Validate stock code", "Update inventory"],
-  "digital-marketing": ["Click search ad", "Request a quote", "Attribute the lead"],
-  "ecommerce-development": ["Request a return", "Check eligibility", "Issue return label"],
-};
+import { ServiceGuide } from "@/components/services/ServiceGuide";
 
 const summaries: Record<string, string> = {
   "ai-automation": "Automate lead routing, reporting and follow-ups across your existing tools. Explore workflow design and human approval steps.",
@@ -111,26 +100,17 @@ export default async function ServiceDetailPage({ params }: Params) {
           <p className="max-w-2xl text-lg leading-relaxed text-muted">
             {service.description}
           </p>
-          {workflows[service.slug] && (
-            <figure className="mt-8 rounded-3xl border border-line bg-white p-5 sm:p-7">
-              <figcaption className="mb-4 flex items-center gap-3 font-semibold">
-                <Icon name={service.icon} /> Example workflow
-              </figcaption>
-              <ol className="grid gap-3 sm:grid-cols-3">
-                {workflows[service.slug].map((step, index) => (
-                  <li key={step} className="flex items-center gap-3 rounded-xl bg-indigo-50 p-4 font-medium text-indigo-950 even:bg-purple-50 last:bg-orange-50">
-                    <span className="text-gradient font-bold">0{index + 1}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </figure>
-          )}
+          <nav aria-label="On this service page" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-indigo-800">
+            <a href="#agent-demo" className="py-3 hover:underline">Try the agent ↓</a>
+            <a href="#implementation" className="py-3 hover:underline">Implementation process ↓</a>
+            <a href="#included" className="py-3 hover:underline">What’s included ↓</a>
+          </nav>
         </div>
       </div>
+      <ServiceGuide slug={service.slug} />
 
       {/* What this service includes */}
-      <section className="container-x py-16">
+      <section id="included" className="container-x scroll-mt-24 py-16">
         <Reveal>
           <h2 className="display text-3xl font-bold sm:text-4xl">
             What this service <span className="text-gradient">includes.</span>
@@ -186,7 +166,7 @@ export default async function ServiceDetailPage({ params }: Params) {
         <section className="container-x py-16">
           <Reveal>
             <h2 className="display text-3xl font-bold sm:text-4xl">
-              Related <span className="text-gradient">work.</span>
+              Related <span className="text-gradient">concepts.</span>
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-2">

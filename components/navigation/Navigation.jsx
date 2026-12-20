@@ -111,6 +111,8 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
     if(!local || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
     const target=document.getElementById(id);
     if(!target)return;
+    const disclosure = target.closest("details");
+    if (disclosure) disclosure.open = true;
     target.setAttribute("tabindex","-1");
     target.focus({preventScroll:true});
   }

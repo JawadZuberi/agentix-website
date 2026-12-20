@@ -6,6 +6,8 @@ import { Faq } from "@/components/sections/Faq";
 import { ContactForm } from "@/components/ContactForm";
 import { servicesLd, faqLd, jsonLdScript } from "@/lib/jsonld";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function HomePage() {
   return (
     <>
@@ -26,4 +28,3 @@ export default function HomePage() {
     </>
   );
 }
-

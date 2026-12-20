@@ -71,3 +71,12 @@ body .ax{background:white;color:#131325;--tone:#5336aa!important}
 .ag-workflow-links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:22px;font-size:14px}
 .ax .ag-workflow-links a{display:inline-flex;align-items:center;min-height:44px}
 .ax .ag-workflow-links .ax-primary{padding:12px 18px}
+
+.ax-more{width:min(90%,1100px);margin:0 auto 28px;border:1px solid #e1dfee;border-radius:20px;background:white}
+.ax-more summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;font-weight:600;color:#382476;background:#f7f6fc;border-radius:20px;line-height:1.4}
+.ax-more summary::-webkit-details-marker{display:none}
+.ax-more summary::after{content:"+";font-size:22px}
+.ax-more[open] summary::after{content:"−"}
+.ax .ax-console small{color:#482c8b}
+.ax .ax-console p{color:#343245}
+.ax .ax-console h4{color:#19162a}

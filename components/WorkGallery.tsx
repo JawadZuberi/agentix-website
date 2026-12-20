@@ -43,19 +43,24 @@ export function WorkGallery({ cases }: { cases: CaseStudy[] }) {
 
   return (
     <section className="container-x">
-      {/* Filter tabs */}
+      <label className="block text-sm font-semibold md:hidden">
+        Filter by service
+        <select className="mt-2 block w-full min-w-0 rounded-xl border border-line bg-white p-3 text-base text-fg"
+          value={active} onChange={event => setActive(event.target.value)}>
+          {tabs.map(tab => <option key={tab.label} value={tab.label}>{tab.label} ({tab.count})</option>)}
+        </select>
+      </label>
       <div
-        role="tablist"
+        role="group"
         aria-label="Filter work by service"
-        className="flex flex-wrap gap-2.5"
+        className="hidden flex-wrap gap-2.5 md:flex"
       >
         {tabs.map((tab) => {
           const isActive = tab.label === active;
           return (
             <button
               key={tab.label}
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               data-cursor
               onClick={() => setActive(tab.label)}
               className={`group relative inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${

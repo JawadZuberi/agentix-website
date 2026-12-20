@@ -23,7 +23,7 @@ export function ProjectExamples({preview=false}){
  const [sector,slug,title,ref,description,manual,automated]=examples[project];
  return <section className="end-zone" id="projects">
   <div className="end-wrap">
-   <small>06　/　Project examples</small>
+   <small>03　/　Project examples</small>
    <h2>Same request. <em>Two workflows.</em></h2>
    <div className="end-choices" role="group" aria-label="Example industry">
     {examples.map(([name],i)=><button key={name} aria-pressed={i===project} onClick={()=>setProject(i)}>{name}</button>)}
@@ -65,7 +65,7 @@ function Draft(){
 export function Consultation({children}){
  return <section id="contact" className="end-zone">
   <div className="end-wrap end-grid">
-   <div><small>07　/　Consultation</small><h2>Request a <em>free consultation.</em></h2>
+   <div><small>04　/　Consultation</small><h2>Request a <em>free consultation.</em></h2>
    <p>Tell us where your team loses time. We’ll review your request and email you to arrange a call. If you have a preferred time, include your time zone.</p>
    <a href="mailto:info@agentixsolution.com">info@agentixsolution.com</a></div>
    <div className="end-board">{children || <Draft/>}</div>

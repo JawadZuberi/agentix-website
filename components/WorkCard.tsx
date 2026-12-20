@@ -15,7 +15,7 @@ export function WorkCard({ item }: { item: CaseStudy }) {
     >
       {/* Visual header — real photo, zooms on hover (wrapper carries the
           scale so the hover distortion canvas zooms together with the img). */}
-      <Tilt className="relative aspect-[16/10] overflow-hidden" max={5}>
+      <Tilt className="relative aspect-[2/1] overflow-hidden" max={5}>
         <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]">
           <DistortImage
             src={caseImage(item.slug, 1200)}
@@ -39,7 +39,7 @@ export function WorkCard({ item }: { item: CaseStudy }) {
           {item.services.slice(0, 2).map((s) => (
             <span
               key={s}
-              className="rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md"
+              className="rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md"
             >
               {s}
             </span>
@@ -59,7 +59,7 @@ export function WorkCard({ item }: { item: CaseStudy }) {
 
       {/* body */}
       <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-center justify-between text-xs text-faint">
+        <div className="flex items-center justify-between text-xs text-muted">
           <span>{item.sector}</span>
           <span>{item.year}</span>
         </div>
@@ -67,10 +67,10 @@ export function WorkCard({ item }: { item: CaseStudy }) {
           {item.title}
         </h3>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
-          {item.summary}
+          {item.summary.replace(/^A reference build: /i, "").replace(/^./, c => c.toUpperCase())}
         </p>
         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-fg">
-          View case study
+          Explore concept
           <Icon
             name="arrow"
             className="size-4 transition-transform duration-300 group-hover:translate-x-1"

@@ -17,6 +17,7 @@ const labelCls = "mb-2 block text-sm font-medium text-fg";
 const errorCls = "mt-1.5 text-sm text-[var(--color-error-text)]";
 
 export function ContactForm() {
+  const lastBrief = useRef("");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle"
   );
@@ -47,7 +48,9 @@ export function ContactForm() {
       const brief = (event as CustomEvent<unknown>).detail;
       if (typeof brief !== "string" || !brief.trim() || status === "sending") return;
       if (status === "success") setStatus("idle");
-      if (!getValues("message")?.trim()) {
+      const message = getValues("message");
+      if (!message?.trim() || message === lastBrief.current) {
+        lastBrief.current = brief.trim();
         setValue("message", brief.trim(), { shouldDirty: true, shouldValidate: true });
       }
       window.requestAnimationFrame(() => setFocus("message"));

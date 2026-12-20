@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { WorkGallery } from "@/components/WorkGallery";
-import { Reveal } from "@/components/Reveal";
-import { Aurora } from "@/components/ui/Aurora";
+import Link from "next/link";
+
 import { cases } from "@/lib/content";
 import { site } from "@/lib/site";
 
 const projectCount = cases.length;
 const serviceCount = new Set(cases.flatMap((c) => c.services)).size;
 
-const workTitle = "Work — case studies";
+const workTitle = "Work — example projects";
 const workDescription =
-  "Selected work from Agentix Solution: AI automation, AI agents, software, web, mobile, SaaS, CRM and dashboards, and ecommerce — all shipped to production.";
+  "Explore concept projects for AI automation, software, ecommerce and business operations. Compare design approaches, workflows and project goals.";
 
 export const metadata: Metadata = {
   title: workTitle,
@@ -34,33 +34,15 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <>
-      <div className="relative overflow-hidden">
-        <Aurora className="absolute inset-0 -z-10" intensity="soft" />
-        <PageHeader
-          eyebrow="Work"
-          title={
-            <>
-              Outcomes we&rsquo;ve <span className="text-gradient">shipped.</span>
-            </>
-          }
-          intro="A selection of projects across AI automation, software, web, mobile, SaaS, CRM and dashboards, and ecommerce. Every one built to reach production — and to be owned by the team that runs it."
-        />
-        <div className="container-x -mt-6 pb-12">
-          <Reveal delay={0.15}>
-            <p className="text-sm text-faint">
-              <span className="font-medium text-fg tabular-nums">
-                {projectCount}
-              </span>{" "}
-              projects shipped across{" "}
-              <span className="font-medium text-fg tabular-nums">
-                {serviceCount}
-              </span>{" "}
-              service areas.
-            </p>
-          </Reveal>
-        </div>
+      <PageHeader
+        eyebrow="Work"
+        title={<>Explore <span className="text-gradient">project concepts.</span></>}
+        intro={`Browse ${projectCount} examples across ${serviceCount} service areas. Each scenario shows a possible approach. All figures are illustrative design targets.`}
+      />
+      <div className="container-x -mt-5 mb-8 flex flex-wrap gap-5 text-sm font-semibold text-indigo-800">
+        <Link href="/#agents">Try the interactive demos →</Link>
+        <Link href="/contact">Discuss your project →</Link>
       </div>
-
       <WorkGallery cases={cases} />
     </>
   );
