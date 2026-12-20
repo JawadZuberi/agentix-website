@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
-import { Counter } from "@/components/Counter";
+
 import { Parallax } from "@/components/Parallax";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedText } from "@/components/AnimatedText";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const item = cases.find((c) => c.slug === slug);
   if (!item) return { title: "Case study not found" };
 
-  const title = `${item.client} — ${item.title}`;
+  const title = `Concept · ${item.client} — ${item.title}`;
   const url = `${site.url}/work/${item.slug}`;
   const image = caseImage(item.slug);
 
@@ -128,26 +128,18 @@ export default async function CaseStudyPage({ params }: Params) {
           </div>
         </Reveal>
 
-        {/* metrics count-up strip */}
-        <Reveal>
-          <div className="card-hover mb-16 grid grid-cols-1 gap-4 rounded-3xl border border-line bg-surface/40 p-6 sm:grid-cols-3">
-            {item.metrics.map((m, i) => (
-              <Reveal
-                key={m.label}
-                delay={i * 0.08}
-                className="text-center sm:text-left sm:border-l sm:border-line sm:pl-6 sm:first:border-l-0 sm:first:pl-0"
-              >
-                <Counter
-                  to={m.to}
-                  prefix={m.prefix}
-                  suffix={m.suffix}
-                  className="display text-4xl font-bold text-gradient sm:text-5xl"
-                />
-                <p className="mt-1 text-sm text-faint">{m.label}</p>
-              </Reveal>
+        <div className="mb-12 rounded-3xl border border-line bg-violet-50 p-6">
+          <h2 className="display text-xl font-semibold text-violet-950">Design targets</h2>
+          <p className="mt-1 text-sm text-violet-900">Illustrative goals for this concept. No client performance data is shown.</p>
+          <dl className="mt-6 grid gap-5 sm:grid-cols-3">
+            {item.metrics.map(m => (
+              <div key={m.label}>
+                <dt className="text-sm text-muted">{m.label}</dt>
+                <dd className="display mt-1 text-2xl font-bold text-violet-950">{m.prefix}{m.to}{m.suffix}</dd>
+              </div>
             ))}
-          </div>
-        </Reveal>
+          </dl>
+        </div>
 
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
           <div className="space-y-10">
@@ -170,7 +162,7 @@ export default async function CaseStudyPage({ params }: Params) {
             <Reveal delay={0.1}>
               <AnimatedText
                 as="h2"
-                text="The results"
+                text="Target outcomes"
                 className="display block text-2xl font-semibold"
               />
               <ul className="mt-4 space-y-3">
@@ -189,7 +181,7 @@ export default async function CaseStudyPage({ params }: Params) {
           <Reveal delay={0.08}>
             <aside className="card-hover h-fit space-y-6 rounded-3xl border border-line bg-surface/40 p-7">
               <div>
-                <p className="text-xs uppercase tracking-wider text-faint">Client</p>
+                <p className="text-xs uppercase tracking-wider text-faint">Project concept</p>
                 <p className="mt-1 font-medium text-fg">{item.client}</p>
               </div>
               <div>
@@ -264,7 +256,7 @@ export default async function CaseStudyPage({ params }: Params) {
               <Reveal delay={0.05}>
                 <h2 className="display mt-6 text-balance text-3xl font-bold sm:text-5xl">
                   <AnimatedText
-                    text="Want results like this for your team?"
+                    text="What would you like to build?"
                     as="span"
                   />
                 </h2>
@@ -348,7 +340,7 @@ export default async function CaseStudyPage({ params }: Params) {
             href={`/work/${next.slug}`}
             className="hover-underline text-right text-sm text-muted hover:text-fg"
           >
-            Next case
+            Next concept
             <span className="block font-medium text-fg">{next.client}</span>
           </Link>
         </div>

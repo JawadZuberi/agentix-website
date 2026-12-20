@@ -11,18 +11,7 @@ import { services, cases } from "@/lib/content";
 import { site } from "@/lib/site";
 import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
 
-const workflows: Record<string, string[]> = {
-  "ai-automation": ["Lead arrives", "Match region", "Assign a rep"],
-  "ai-agent-development": ["Read transcript", "Flag a promise", "Request manager review"],
-  "website-development": ["Visit service page", "Send enquiry", "Create CRM record"],
-  "software-development": ["Submit expense", "Check spending limit", "Route for approval"],
-  "mobile-app-development": ["Receive work order", "Upload site photos", "Confirm completion"],
-  "saas-development": ["Start trial", "Invite teammates", "Choose a plan"],
-  "crm-dashboard-development": ["Find stalled deals", "Identify owners", "Queue follow-ups"],
-  "api-integration": ["Receive order", "Validate stock code", "Update inventory"],
-  "digital-marketing": ["Click search ad", "Request a quote", "Attribute the lead"],
-  "ecommerce-development": ["Request a return", "Check eligibility", "Issue return label"],
-};
+import { workflows } from "@/lib/workflows";
 
 const summaries: Record<string, string> = {
   "ai-automation": "Automate lead routing, reporting and follow-ups across your existing tools. Explore workflow design and human approval steps.",
@@ -186,7 +175,7 @@ export default async function ServiceDetailPage({ params }: Params) {
         <section className="container-x py-16">
           <Reveal>
             <h2 className="display text-3xl font-bold sm:text-4xl">
-              Related <span className="text-gradient">work.</span>
+              Related <span className="text-gradient">concepts.</span>
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-2">

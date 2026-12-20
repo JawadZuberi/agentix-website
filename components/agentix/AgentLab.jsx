@@ -177,7 +177,7 @@ function Workflow({active, onChange}) {
    held ? "The request stays with the reviewer. No task is added to the "+tool+"." : task+". Assigned to "+owner.toLowerCase()+" in this example."];
  return (
   <section id="flow">
-   <small>02　/　Workflow simulator</small>
+   <small>Workflow simulator</small>
    <h3>Follow a request through your tools.</h3>
    <div className="ax-picker">
     <label>Choose an agent
@@ -234,9 +234,14 @@ export default function AgentLab(){
  const a=agents[active],hours=volume*minutes*share/6000;
  const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
  return <><Studio/><div ref={root} className="ax" style={{"--tone":a[7],"--role":a[7]}} data-still={paused}>
+ <details className="ax-more" onToggle={e => {
+   if (!e.currentTarget.open) setShowCore(false);
+   window.dispatchEvent(new Event("resize"));
+ }}>
+ <summary>Explore six agent roles, approvals and integrations</summary>
  <section className="ax-stage" id="roles">
  <div className="ax-content">
- <small>01　/　Agent roles</small>
+ <small>Agent roles</small>
  <h2>See what each<br/><em>agent catches.</em></h2>
  <p>{a[2]}</p>
  <div className="ax-tabs" role="group" aria-label="Agent role">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
@@ -265,10 +270,11 @@ export default function AgentLab(){
 
  <Workflow active={active} onChange={setActive}/>
  <IntegrationOrbit paused={paused} toggle={()=>setPaused(!paused)}/>
- <section id="value" className="ax-panel"><div><small>04　/　Value calculator</small><h3>What could you reclaim?</h3>
+ </details>
+ <Showcase/>
+ <section id="value" className="ax-panel"><div><small>02　/　Value calculator</small><h3>What could you reclaim?</h3>
  {[[ "Tasks per month",volume,setVolume,0,5000,50],["Minutes per task",minutes,setMinutes,1,60,1],["Time saved (%)",share,setShare,0,100,5],["Hourly cost ($)",rate,setRate,0,150,1],["Monthly software cost ($)",cost,setCost,0,5000,50]].map(([name,value,set,min,max,step])=><label key={name}>{name}<b>{value}</b><input type="range" aria-label={name} min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>)}</div>
  <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
  </section>
- <Showcase/>
  </div></>
 }

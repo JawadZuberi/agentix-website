@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { Reveal } from "@/components/Reveal";
+import { workflows } from "@/lib/workflows";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
 import { Faq } from "@/components/sections/Faq";
-import { Aurora } from "@/components/ui/Aurora";
-import { SectionDivider } from "@/components/ui/SectionDivider";
-import { services, servicesPage } from "@/lib/content";
+import { services } from "@/lib/content";
 import { servicesLd, faqLd, jsonLdScript } from "@/lib/jsonld";
 import { site } from "@/lib/site";
 
@@ -44,134 +42,34 @@ export default function ServicesPage() {
         dangerouslySetInnerHTML={jsonLdScript(faqLd())}
       />
 
-      <div className="relative overflow-hidden">
-        <Aurora className="absolute inset-0 -z-10" intensity="soft" />
-        <PageHeader
-          eyebrow="Services"
-          title={servicesPage.heading}
-          intro={servicesPage.intro}
-        />
-      </div>
-
-      {/* How we engage — qualitative engagement models (no invented pricing),
-          set up front to lower budget-field friction before the enquiry. */}
-      <section className="container-x">
-        <Reveal>
-          <div className="card-hover rounded-3xl border border-line bg-surface/40 p-6 sm:p-8">
-            <p className="text-xs uppercase tracking-wider text-faint">
-              How we engage
+      <PageHeader
+        eyebrow="Services"
+        title={<>What do you want to <span className="text-gradient">build?</span></>}
+        intro="Compare ten services through everyday tasks. Choose one to see what’s included and which teams it suits."
+      />
+      <section className="container-x grid gap-4 pb-12 md:grid-cols-2" aria-label="Compare services">
+        {services.map(s => (
+          <Link key={s.slug} id={s.slug} href={`/services/${s.slug}`} prefetch={false}
+            className="group flex min-w-0 scroll-mt-28 flex-col gap-4 rounded-3xl border border-line bg-white p-5 transition-colors hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-700 sm:p-7">
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-grad text-white">
+                <Icon name={s.icon} className="size-6" />
+              </span>
+              <h2 className="display text-xl font-semibold leading-tight sm:text-2xl">{s.title}</h2>
+            </div>
+            <p className="text-sm leading-relaxed text-muted">{s.tagline}</p>
+            <p className="mt-auto rounded-xl bg-violet-50 p-3 text-sm leading-relaxed text-violet-950">
+              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-violet-800">Example workflow</span>
+              {workflows[s.slug].join(" → ")}
             </p>
-            <p className="mt-3 text-lg font-medium text-fg">
-              We scope to your goals and budget before any commitment — most
-              engagements take one of three shapes.
-            </p>
-            <ul className="mt-5 flex flex-wrap gap-2.5">
-              {[
-                "Discovery sprint",
-                "Fixed-scope build",
-                "Ongoing automation retainer",
-              ].map((model) => (
-                <li
-                  key={model}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-bg-2/60 px-4 py-2 text-sm font-medium text-muted"
-                >
-                  <span className="size-1.5 shrink-0 rounded-full bg-grad" />
-                  {model}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="container-x space-y-4">
-        {services.map((s, i) => (
-          <Reveal key={s.slug} delay={(i % 3) * 0.05}>
-            <article
-              id={s.slug}
-              className="card-hover group grid scroll-mt-28 gap-8 rounded-3xl border border-line bg-surface/40 p-8 sm:p-10 lg:grid-cols-[auto_1fr_1fr]"
-            >
-              <div className="flex items-start gap-4 lg:flex-col">
-                <span className="grid size-14 place-items-center rounded-2xl border-grad text-fg">
-                  <Icon name={s.icon} className="size-6" />
-                </span>
-                <div>
-                  <p className="text-xs text-faint">0{i + 1}</p>
-                  <h2 className="display text-2xl font-semibold">{s.title}</h2>
-                  <Link
-                    href={`/services/${s.slug}`}
-                    data-cursor
-                    className="hover-underline mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-gradient"
-                  >
-                    Explore
-                    <Icon
-                      name="arrow"
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-faint">Overview</p>
-                  <p className="mt-1 text-lg font-medium text-fg">{s.tagline}</p>
-                </div>
-                <div>
-                  <p className="mt-1 text-muted">{s.description}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between gap-6">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-faint">What it includes</p>
-                  <ul className="mt-3 space-y-2">
-                    {s.includes.slice(0, 4).map((inc) => (
-                      <li key={inc} className="flex items-start gap-2.5 text-sm text-muted">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-grad" />
-                        {inc}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link
-                  href={`/services/${s.slug}`}
-                  data-cursor
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-fg"
-                >
-                  {s.cta}
-                  <Icon
-                    name="arrow"
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
-              </div>
-            </article>
-          </Reveal>
+            <span className="text-sm font-semibold text-indigo-800 group-hover:underline">See what’s included →</span>
+          </Link>
         ))}
       </section>
-
-      <div className="container-x pt-16">
-        <SectionDivider />
-      </div>
-
-      {/* Why our services are different */}
-      <section className="container-x py-20">
-        <Reveal>
-          <h2 className="display text-3xl font-bold sm:text-4xl">
-            Why our services are <span className="text-gradient">different.</span>
-          </h2>
-        </Reveal>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {servicesPage.whyDifferent.map((w, i) => (
-            <Reveal key={w.title} delay={(i % 2) * 0.08}>
-              <div className="card-hover h-full rounded-3xl border border-line bg-surface/40 p-8">
-                <h3 className="display text-xl font-semibold">{w.title}</h3>
-                <p className="mt-3 text-muted">{w.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      <section className="container-x pb-10">
+        <h2 className="display text-2xl font-semibold">How we work together</h2>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted">Start with a discovery sprint to map the problem, agree on a fixed scope for a specific build, or choose ongoing support for an existing automation.</p>
+        <Link className="mt-4 inline-block font-medium text-indigo-800 underline" href="/work">Browse example projects →</Link>
       </section>
 
       <div className="container-x">

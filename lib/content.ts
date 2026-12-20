@@ -565,7 +565,7 @@ export const cases: CaseStudy[] = [
     metrics: [
       { to: 5, label: "spreadsheets it replaces" },
       { to: 100, suffix: "%", label: "team-owned by design" },
-      { to: 1, prefix: "1 ", label: "source of truth" },
+      { to: 1, label: "source of truth" },
     ],
     gallery: [
       { label: "Unified data", accent: "#4448c7" },
@@ -627,7 +627,7 @@ export const cases: CaseStudy[] = [
     metrics: [
       { to: 1.2, prefix: "<", suffix: "s", label: "mobile LCP target" },
       { to: 90, prefix: "", suffix: "+", label: "Lighthouse target" },
-      { to: 1, prefix: "1 ", label: "clear path to book" },
+      { to: 1, label: "clear path to book" },
     ],
     gallery: [
       { label: "Brand landing", accent: "#e2542c" },
@@ -689,7 +689,7 @@ export const cases: CaseStudy[] = [
     metrics: [
       { to: 6, label: "tools it unifies" },
       { to: 0, suffix: " hrs", label: "manual reporting by design" },
-      { to: 1, prefix: "1 ", label: "pipeline, one view" },
+      { to: 1, label: "pipeline, one view" },
     ],
     gallery: [
       { label: "Sales pipeline", accent: "#a23bbf" },

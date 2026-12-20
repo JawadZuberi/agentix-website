@@ -4,8 +4,8 @@
 export const site = {
   name: "Agentix Solution",
   shortName: "Agentix",
-  // Update to the real production domain before launch.
-  url: "https://agentixsolution.com",
+  // Public deployment used by metadata, structured data, robots and sitemap.
+  url: "https://agentix-website-three.vercel.app",
   tagline: "AI automation, agents & software that ship to production",
   description:
     "Agentix Solution is an AI automation and technology development agency. We build AI agents, automate business workflows, and deliver custom software, websites, mobile apps, SaaS platforms, CRMs and dashboards, API integrations, and digital marketing — engineered to ship to production.",

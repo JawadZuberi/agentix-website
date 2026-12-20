@@ -9,9 +9,9 @@ export function Hero() {
         <div className="ag-intro-copy">
           <span className="ag-kicker">AI agents &amp; automation</span>
           <h1 id="home-title">
-            Turn sales calls into <em>follow-ups.</em>
+            AI agents and <em>custom software.</em>
           </h1>
-          <p>Our AI agents flag risky promises, draft replies and turn customer requests into CRM tasks for your team to review.</p>
+          <p>We build websites, apps and automations that connect your tools. See how a sales call becomes a CRM task your team can review.</p>
           <div className="ag-choices">
             <a href="#contact">Free consultation <span aria-hidden="true">→</span></a>
             <a href="#agents">Try a demo <span aria-hidden="true">↓</span></a>
@@ -28,4 +28,3 @@ export function Hero() {
     </div>
   );
 }
-

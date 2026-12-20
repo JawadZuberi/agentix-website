@@ -30,7 +30,7 @@ export default function Showcase() {
   return (
     <section id="industries" className="ag-show">
       <div>
-        <small>05　/　Industries</small>
+        <small>01　/　Industries</small>
         <h3>How would it work<br/><em>for your team?</em></h3>
         <label>Choose your industry
           <select value={industry} onChange={e => change(Number(e.target.value))}>

@@ -32,17 +32,10 @@ export function ScrollStory() {
               });
             });
           };
-          reveal(".ax-content, .ag-show > div:first-child, .end-brief",{
+          reveal(".ag-show > div:first-child, .end-brief",{
             x:wide?-20:0,y:wide?8:14,opacity:.78});
-          reveal(".ax-orb, .ax-orbit", {scale:.94,rotation:wide?-5:-2,opacity:.78});
-          reveal(".ax-console, #value .ax-result, .ag-detail, .end-board",{
+          reveal("#value .ax-result, .ag-detail, .end-board",{
             y:wide?24:14,scale:.99,opacity:.8});
-          reveal(".ax-transfer",{y:14,opacity:.8});
-          const route = root.querySelector(".ax-route");
-          if(route) gsap.from(route.querySelectorAll("li"),{
-            y:14,opacity:.8,stagger:.1,ease:"power1.out",
-            scrollTrigger:{trigger:route,start:"top 95%",end:"bottom 65%",scrub:.16},
-          });
         });
       }
       sections();
