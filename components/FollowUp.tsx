@@ -1,40 +1,31 @@
 import "./follow-up.css";
 
+const amplitudes = [3,6,8,4,10,16,8,5,8,20,12,24,17,9,5,3,5,11,20,16,12,6,8,4,8,13,8,19,26,16,10,7,4,3,6,13,8,17,10,5,11,5,3,7,8,16,21,10,19,15,7,9,5,3,6,14,20,12,15,7,4,3,8,12,22,17,12,7,9,6,12,7,4,3];
+
 export function FollowUp() {
   return (
-    <figure className="ag-follow" aria-label="Example of a call becoming a follow-up task">
-      <svg viewBox="0 0 560 520" aria-hidden="true" className="ag-ribbon">
-        <defs>
-          <linearGradient id="ag-thread" gradientUnits="userSpaceOnUse" x1="10" y1="180" x2="540" y2="340">
-            <stop stopColor="#2747ec" />
-            <stop offset=".38" stopColor="#6925d9" />
-            <stop offset=".65" stopColor="#ce3187" />
-            <stop offset="1" stopColor="#ff7629" />
-          </linearGradient>
-        </defs>
-        <g fill="none" stroke="url(#ag-thread)" strokeWidth="1.6">
-          {Array.from({ length: 45 }, (_, i) => (
-            <path key={i} d={`M12 ${245+i} C98 ${60+i*6} 180 ${475-i*3} 280 260 S449 ${-15+i*11} 548 ${238+i}`} />
-          ))}
-        </g>
-      </svg>
-      <div className="ag-call">
-        <div className="ag-caption">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-16v12m5-8v4"/></svg>
-          Sample call · 10:42 AM
+    <figure className="ag-follow" aria-label="Sample sales call analysis and proposed CRM task">
+      <div className="ag-report">
+        <div className="ag-title"><strong>Sales call review</strong><span>Sample data</span></div>
+        <div className="ag-record">
+          <div className="ag-meta"><span>Customer · 01:42</span><span>04:16</span></div>
+          <svg viewBox="0 0 444 56" aria-hidden="true">
+            <defs>
+              <linearGradient id="ag-audio" x1="0" x2="1">
+                <stop stopColor="#2549dc"/><stop offset=".42" stopColor="#8238d7"/>
+                <stop offset=".75" stopColor="#dc4171"/><stop offset="1" stopColor="#fc793b"/>
+              </linearGradient>
+            </defs>
+            <path fill="none" stroke="url(#ag-audio)" strokeWidth="3.4" strokeLinecap="round"
+              d={amplitudes.map((v,i)=>`M${i*6+3} ${28-v}v${2*v}`).join(" ")}/>
+          </svg>
+          <blockquote>“Could you send the <mark>revised quote</mark> before Friday’s meeting?”</blockquote>
         </div>
-        <p>“Could you send the revised<br/>quote before Friday?”</p>
-      </div>
-      <div className="ag-knot" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><path fill="white" d="M24 5 44 41H33L24 24 15 41H4Z"/></svg>
-      </div>
-      <div className="ag-task">
-        <div className="ag-caption">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3.5 3.5L17 9"/></svg>
-          CRM task for review
+        <div className="ag-task">
+          <div className="ag-meta"><span>CRM task</span><b>Needs approval</b></div>
+          <strong>Send the revised quote</strong>
+          <div className="ag-owner"><span>Alex · Sales</span><span>Due Thursday</span></div>
         </div>
-        <p>Send the revised quote</p>
-        <div className="ag-meta"><span>Alex · Sales</span><span>Due Thursday</span></div>
       </div>
     </figure>
   );

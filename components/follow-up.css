@@ -1,24 +1,25 @@
-.ag-follow{width:100%;max-width:660px;justify-self:center;position:relative;aspect-ratio:560/520;container-type:inline-size;margin:0;isolation:isolate;color:#19182b;font-family:var(--font-sans,Arial),sans-serif}
-.ag-follow:before{content:"";position:absolute;inset:6% 0;border-radius:50%;background:radial-gradient(ellipse 43% 55% at 33% 48%,#c3caff85,transparent),radial-gradient(ellipse 46% 53% at 68% 57%,#ffc9ba7a,transparent);z-index:-1}
-.ag-ribbon{position:absolute;inset:0;width:100%;height:100%}
-.ag-call,.ag-task{box-sizing:border-box;position:absolute;width:63%;padding:4.2cqw 4.6cqw;border-radius:4cqw;background:#fffffffa;box-shadow:0 22px 55px -19px #47357738,0 5px 15px #48377208;border:1px solid #dbd9ed}
-.ag-call{top:4%;left:4%}
-.ag-task{bottom:3%;right:4%}
-.ag-caption,.ag-meta{display:flex;align-items:center;gap:2cqw}
-.ag-caption{color:#453ba5;font-size:clamp(11px,2.6cqw,16px);font-weight:600;line-height:1.3}
-.ag-caption svg{width:4cqw;height:4cqw;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
-.ag-follow p{margin:2.6cqw 0 0;font-size:3.95cqw;line-height:1.32;letter-spacing:-.035em;font-weight:550}
-.ag-meta{margin-top:2.6cqw;font-size:clamp(10px,2.45cqw,15px);line-height:1.5;color:#4b446a}
-.ag-meta span{display:block;padding:.7cqw 1.7cqw;border-radius:20px;background:#f2f0fe}
-.ag-meta span:last-child{background:#fff0e9;color:#973d1e}
-.ag-knot{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;display:grid;place-items:center;border-radius:29%;background:linear-gradient(130deg,#243ac4,#8623ac 46%,#f15b29);box-shadow:0 0 0 1.3cqw #ffffffad,0 14px 40px #522ea659}
-.ag-knot svg{width:62%}
-@media(max-width:520px){.ag-call,.ag-task{width:71%}.ag-follow p{font-size:4.4cqw}.ag-meta{font-size:max(10px,3.1cqw)}}
-
-.ag-scene{position:relative}
-.ag-intro{position:relative}
-@media(prefers-reduced-motion:no-preference){
-  body:has(.ag-scene) .ax[data-still=false] :is(.ag-show>div,.ax-transfer,.ax-console,.ax-result h3){animation:none}
+.ag-follow{position:relative;isolation:isolate;margin:0 auto;width:100%;padding:clamp(16px,3.5vw,56px) 0}
+.ag-follow:before,.ag-follow:after{content:"";position:absolute;inset:0 -6%;pointer-events:none;z-index:-1;mask-image:radial-gradient(ellipse,#000 40%,transparent 73%)}
+.ag-follow:before{background:linear-gradient(125deg,#4668ff55,#b058e44f 52%,#fa773466)}
+.ag-follow:after{background-image:linear-gradient(#582c7726 1px,transparent 1px),linear-gradient(90deg,#582c7726 1px,transparent 1px);background-size:26px 26px}
+.ag-report{margin:auto;width:92%;max-width:498px;border:1px solid #e8e5f3;border-radius:24px;background:white;box-shadow:0 24px 48px -20px #33176244,0 5px 16px #3520700a;padding:clamp(18px,2vw,30px)}
+.ag-report .ag-title,.ag-report .ag-meta,.ag-owner{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ag-report .ag-title strong,.ag-task strong{font:650 clamp(17px,1.5vw,23px)/1.2 var(--font-display),sans-serif;letter-spacing:-.045em}
+.ag-title span,.ag-meta b{font-size:12px;font-weight:550;letter-spacing:0;border-radius:20px;padding:5px 10px;color:#5c4399;background:#f3efff}
+.ag-record{margin-top:18px;padding:18px 0 22px;border-top:1px solid #ece8f3}
+.ag-meta,.ag-owner{color:#55536c;font-size:13px;font-weight:500}
+.ag-record svg{width:100%;margin:12px 0 15px}
+.ag-record blockquote{font-size:clamp(17px,1.45vw,22px);font-weight:500;letter-spacing:-.025em;line-height:1.4;margin:0;text-wrap:pretty}
+.ag-record mark{color:#522ea7;background:#eee7ff;border-radius:4px}
+.ag-task{padding:18px;border-radius:16px;background:linear-gradient(115deg,#f4f5ff,#fcf8ff);border:1px solid #e7e5fa}
+.ag-meta b{background:#ffebdc;color:#8d380e}
+.ag-task strong{display:block;margin:12px 0}
+.ag-owner span:first-child:before{content:"A";display:inline-grid;place-items:center;color:white;font-size:11px;width:23px;height:23px;border-radius:50%;background:linear-gradient(130deg,#444fc1,#9d308e);margin-right:7px}
+@media(max-width:600px){
+.ag-report{width:100%;padding:14px;border-radius:19px}
+.ag-record{padding:12px 0 16px;margin-top:12px}
+.ag-task{padding:12px}
+.ag-task strong{margin:9px 0}
+.ag-title span,.ag-meta b{font-size:11px;padding:4px 7px}
+.ag-owner,.ag-meta{font-size:12px}
 }
-.ag-follow .ag-task .ag-caption{color:#185e52}
-.ag-follow .ag-task .ag-caption:after{content:"";display:inline-block;width:1.4cqw;height:1.4cqw;background:#239679;border-radius:50%;box-shadow:0 0 0 .65cqw #e3f8ef}

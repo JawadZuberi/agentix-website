@@ -37,7 +37,9 @@
  .ag-choices a{font-size:12px;gap:5px}
  .ag-choices a:first-child{padding-inline:12px}
 }
-.ag-choices a:hover{text-decoration:underline;text-underline-offset:4px}
+.ag-choices a:first-child{box-shadow:0 8px 24px -9px #73309877}
+.ag-choices a:first-child:hover{box-shadow:0 8px 24px -5px #73309899}
+.ag-choices a:last-child:hover{text-decoration:underline;text-underline-offset:4px}
 @media(forced-colors:active){
  .ag-intro h1 em{color:CanvasText}
  .ag-choices a:first-child{border:1px solid ButtonText}

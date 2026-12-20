@@ -4,13 +4,13 @@ import { nav, site } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-gradient-to-br from-white via-violet-50/50 to-orange-50/60">
       <div className="container-x py-10 text-sm text-muted">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <Logo />
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-4">
             {nav.map(({href,label}) => <Link key={href} href={href}>{label}</Link>)}
-            <Link href="/#agents">Agent lab</Link>
+            <Link href="/#agents">Product demos</Link>
             <Link href="/#projects">Examples</Link>
           </nav>
           <address className="grid gap-2 not-italic">

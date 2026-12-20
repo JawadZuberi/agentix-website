@@ -1,4 +1,5 @@
 "use client";
+import Studio from "../studio/Studio";
 import { Icon } from "@/components/Icon";
 import Showcase from "./Showcase";
 import IntegrationOrbit from "./IntegrationOrbit";
@@ -232,10 +233,10 @@ export default function AgentLab(){
  const [source,check,owner,tool,task]=routes[active];
  const a=agents[active],hours=volume*minutes*share/6000;
  const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
- return <div ref={root} className="ax" style={{"--tone":a[7],"--role":a[7]}} data-still={paused}>
- <section className="ax-stage" id="agents">
+ return <><Studio/><div ref={root} className="ax" style={{"--tone":a[7],"--role":a[7]}} data-still={paused}>
+ <section className="ax-stage" id="roles">
  <div className="ax-content">
- <small>01　/　Interactive agent lab</small>
+ <small>01　/　Agent roles</small>
  <h2>See what each<br/><em>agent catches.</em></h2>
  <p>{a[2]}</p>
  <div className="ax-tabs" role="group" aria-label="Agent role">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
@@ -269,5 +270,5 @@ export default function AgentLab(){
  <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
  </section>
  <Showcase/>
- </div>
+ </div></>
 }

@@ -40,7 +40,15 @@ export function StatementMarquee() {
         {services.map(({slug, icon, title}) => (
           <li key={slug}>
             <Link href={`/services/${slug}`} prefetch={false}>
-              <span><Icon name={icon} /></span>
+              <span aria-hidden="true">
+                <svg className="ag-plinth" viewBox="0 0 48 48">
+                  <path d="M2 31 24 20 46 31 24 43Z" fill="currentColor" opacity=".14"/>
+                  <path d="M2 24 24 13 46 24V30L24 41 2 30Z" fill="currentColor"/>
+                  <path d="M2 24 24 35V41L2 30Z" fill="white" opacity=".38"/>
+                  <path d="M2 24 24 13 46 24 24 35Z" fill="var(--wash)" stroke="currentColor"/>
+                </svg>
+                <Icon name={icon} />
+              </span>
               <div>{labels[slug] ?? title}<small>{examples[slug]}</small></div>
               <Icon name="arrow" className="ag-dir-arrow" />
             </Link>
