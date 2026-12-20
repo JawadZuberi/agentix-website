@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { services } from "@/lib/content";
+import { Icon } from "@/components/Icon";
 import "./navigation.css";
+import "./services-menu.css";
 
 const sections = [
   ["agents","AI agents","Explore six roles"],
-  ["sample","Sample review","See a recommendation"],
   ["flow","Workflow","Approve or hold a request"],
   ["integrations","Integrations","Trace an app connection"],
   ["value","Calculator","Estimate time saved"],
@@ -20,6 +22,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   const bar = useRef(null);
   const desktop = useRef(null);
   const mobile = useRef(null);
+  const serviceButton = useRef(null);
   const local = preview || pathname === "/";
   const pages = links.filter(item => item.href !== "/contact");
   useEffect(() => {
@@ -59,7 +62,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   function toggle(name){setPanel(old=>old===name?"":name)}
   function escape(e){
     if(e.key==="Escape" && panel){
-      (panel==="mobile"?mobile:desktop).current?.focus();
+      (panel==="mobile"?mobile:panel==="services"?serviceButton:desktop).current?.focus();
       close();
     }
   }
@@ -76,7 +79,13 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
        onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>
       {label}<span>{hint}</span>
     </a>);
-  const routes = pages.map(({href,label})=>
+  const catalog = services.map(({slug,title,icon})=>(
+    <Anchor key={slug} href={"/services/"+slug} prefetch={false} onClick={close}
+      aria-current={pathname==="/services/"+slug?"page":undefined}>
+      <Icon name={icon} width={20} height={20}/>{title}
+    </Anchor>
+  ));
+  const routes = pages.filter(item=>item.href!=="/services").map(({href,label})=>
     <Anchor key={href} href={href} onClick={close}
       aria-current={pathname===href || pathname.startsWith(href+"/")?"page":undefined}>
       {label}
@@ -94,7 +103,16 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
             </button>
             <div hidden={panel!=="desktop"} id="ag-list" className="ag-drop">{demos}</div>
           </div>
-          {preview ? sections.slice(4).map(([id,label])=>
+          {!preview && <div className="ag-catalog" onBlur={e=>{
+            if(!e.currentTarget.contains(e.relatedTarget)) close();
+          }}>
+            <button ref={serviceButton} aria-expanded={panel==="services"} aria-controls="service-menu" onClick={()=>toggle("services")}>Services <i aria-hidden="true">⌄</i></button>
+            <div id="service-menu" hidden={panel!=="services"} className="ag-drop ag-menu">
+              <div className="ag-menu-links">{panel==="services" && catalog}</div>
+              <Anchor href="/services" onClick={close}>Compare all services →</Anchor>
+            </div>
+          </div>}
+          {preview ? sections.slice(3).map(([id,label])=>
             <a key={id} href={"#"+id} onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>{label}</a>) : routes}
         </nav>
         <Anchor className="ag-start" href={contact} onClick={close}>Free consultation <span aria-hidden="true">→</span></Anchor>
@@ -105,6 +123,10 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
         <div className="ag-progress" aria-hidden="true"/>
       </div>
       <nav hidden={panel!=="mobile"} className="ag-drop ag-phone" id="ag-phone" aria-label="Mobile" data-lenis-prevent="">
+        {!preview && <details key={panel}><summary>Services</summary>
+          <div className="ag-menu-links">{panel==="mobile" && catalog}</div>
+          <Anchor href="/services" onClick={close}>Compare all services →</Anchor>
+        </details>}
         {demos}{routes}
         <Anchor href={contact} onClick={close}>Free consultation →</Anchor>
       </nav>

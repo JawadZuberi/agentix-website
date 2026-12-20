@@ -18,7 +18,7 @@ const labels: Record<string, string> = {
 
 export function StatementMarquee() {
   return (
-    <nav className="ag-directory" aria-label="Explore services">
+    <nav id="services" style={{scrollMarginTop:96}} className="ag-directory" aria-label="Explore services">
       <div className="ag-directory-head">
         <h2>What we <span>build</span></h2>
         <Link href="/services" prefetch={false}>All services <Icon name="arrow" /></Link>

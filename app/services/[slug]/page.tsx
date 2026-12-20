@@ -15,6 +15,19 @@ import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
 
 const BlobAccent = dynamic(() => import("@/components/three/SectionBlob"));
 
+const summaries: Record<string, string> = {
+  "ai-automation": "Automate lead routing, reporting and follow-ups across your existing tools. Explore workflow design and human approval steps.",
+  "ai-agent-development": "Build AI agents for sales, support and internal operations. Connect your knowledge base and route exceptions to the right reviewer.",
+  "website-development": "Plan a responsive business website with clear navigation, service pages and enquiry forms that connect to your sales process.",
+  "software-development": "Replace spreadsheet handoffs with custom software for approvals, reporting and daily operations. Explore what the project includes.",
+  "mobile-app-development": "Explore custom iOS and Android apps for customers and staff, from mobile interface design to backend integrations.",
+  "saas-development": "Build subscription software with customer workspaces, billing, permissions and onboarding. See what goes into a SaaS project.",
+  "crm-dashboard-development": "Bring leads and follow-up tasks into a custom CRM. Give each team a dashboard for its day-to-day decisions.",
+  "api-integration": "Connect CRM, store and internal tools with API integrations that keep records in sync and flag failed transfers.",
+  "digital-marketing": "Connect search campaigns, landing pages and conversion tracking so your team can follow enquiries from first click to sale.",
+  "ecommerce-development": "Build an online store with checkout, payments and order tracking connected to inventory and fulfillment.",
+};
+
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
@@ -25,23 +38,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const s = services.find((x) => x.slug === slug);
   if (!s) return { title: "Service not found" };
-  const title = `${s.title} — ${s.tagline}`;
+  const title = s.title;
+  const description = summaries[s.slug] ?? s.description;
   const url = `${site.url}/services/${s.slug}`;
   return {
     title,
-    description: s.description,
+    description,
     alternates: { canonical: `/services/${s.slug}` },
     openGraph: {
       type: "website",
       siteName: site.name,
       title: `${title} · ${site.name}`,
-      description: s.description,
+      description,
       url,
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} · ${site.name}`,
-      description: s.description,
+      description,
     },
   };
 }

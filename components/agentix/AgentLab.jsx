@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import Showcase from "./Showcase";
 import IntegrationOrbit from "./IntegrationOrbit";
 import { useEffect, useRef, useState } from "react";
@@ -121,7 +122,7 @@ function Workflow({active, onChange}) {
    held ? "The request stays with the reviewer. No task is added to the "+tool+"." : task+". Assigned to "+owner.toLowerCase()+" in this example."];
  return (
   <section id="flow">
-   <small>03　/　Workflow simulator</small>
+   <small>02　/　Workflow simulator</small>
    <h3>Follow a request through your tools.</h3>
    <div className="ax-picker">
     <label>Choose an agent
@@ -157,7 +158,7 @@ function Workflow({active, onChange}) {
  );
 }
 
-export default function AgentLab({standalone=false}){
+export default function AgentLab(){
  const [active,setActive]=useState(0),[paused,setPaused]=useState(true);
  const [volume,setVolume]=useState(800),[minutes,setMinutes]=useState(8),[share,setShare]=useState(50),[rate,setRate]=useState(25),[cost,setCost]=useState(500);
  const root=useRef(null),sample=useRef(null);
@@ -173,28 +174,28 @@ export default function AgentLab({standalone=false}){
  },[active,paused]);
  const a=agents[active],hours=volume*minutes*share/6000;
  const money=x=>x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
- return <div ref={root} className="ax" style={{"--tone":a[7]}} data-still={paused}>
+ return <div ref={root} className="ax" style={{"--tone":a[7],"--role":a[7]}} data-still={paused}>
  <section className="ax-stage" id="agents">
  <div className="ax-content">
  <small>01　/　Interactive agent lab</small>
  <h2>Meet your<br/><em>AI workforce.</em></h2>
  <p>Choose a role to see how an agent turns a customer conversation into a decision your team can review.</p>
  <div className="ax-tabs">{agents.map(([name],i)=><button key={name} aria-pressed={i===active} onClick={()=>setActive(i)}>{name}</button>)}</div>
- <a className="ax-primary" href="#sample">Explore {a[0]}　↓</a>
+ <div className="ax-example" id="sample" ref={sample} aria-live="polite">
+  <small>{a[0]} · Sample request</small>
+  <blockquote>“{a[3]}”</blockquote>
+  <strong>{a[4]}</strong><p>{a[5]}</p>
  </div>
- <div className="ax-visual"><Core active={active} paused={paused}/><button className="ax-motion" onClick={()=>setPaused(!paused)}>{paused?"▷ Play":"Ⅱ Pause"} motion</button></div>
+ </div>
+ <div className="ax-visual"><div className="ax-symbol" aria-hidden="true"><Icon name={["search","mobile","agent","bolt","crm","stack"][active]} width={30} height={30}/></div><Core active={active} paused={paused}/><button className="ax-motion" onClick={()=>setPaused(!paused)}>{paused?"▷ Play":"Ⅱ Pause"} motion</button></div>
  </section>
- <section id="sample" className="ax-panel">
- <div><small>02　/　Sample · {a[6]}</small><h3>{a[1]}</h3><p>{a[2]}</p><button className="ax-next" onClick={()=>setActive((active+1)%agents.length)}>Next agent　→</button></div>
- <div ref={sample} aria-live="polite" className="ax-result"><small>{a[0]}　/　Example input</small><blockquote>“{a[3]}”</blockquote><hr/><small>Suggested action</small><h4>{a[4]}</h4><p>{a[5]}</p></div>
- </section>
+
  <Workflow active={active} onChange={setActive}/>
  <IntegrationOrbit paused={paused} toggle={()=>setPaused(!paused)}/>
- <section id="value" className="ax-panel"><div><small>05　/　Value calculator</small><h3>What could you reclaim?</h3>
+ <section id="value" className="ax-panel"><div><small>04　/　Value calculator</small><h3>What could you reclaim?</h3>
  {[[ "Tasks per month",volume,setVolume,0,5000,50],["Minutes per task",minutes,setMinutes,1,60,1],["Time saved (%)",share,setShare,0,100,5],["Hourly cost ($)",rate,setRate,0,150,1],["Monthly software cost ($)",cost,setCost,0,5000,50]].map(([name,value,set,min,max,step])=><label key={name}>{name}<b>{value}</b><input type="range" min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>)}</div>
  <div className="ax-result" aria-live="polite"><small>Estimated monthly capacity</small><h3>{hours.toFixed(1)} hours</h3><hr/><small>Monthly value after software</small><h3>{money(hours*rate-cost)}</h3><p>Tasks × minutes × share saved ÷ 60 gives hours freed. Multiply by hourly cost and subtract software fees. This estimate excludes setup costs and assumes your team can reuse the time.</p></div>
  </section>
- <Showcase standalone={standalone}/>
+ <Showcase/>
  </div>
 }
-

@@ -12,8 +12,7 @@ import { servicesLd, faqLd, jsonLdScript } from "@/lib/jsonld";
 import { site } from "@/lib/site";
 
 const pageTitle = "Services — AI automation, web, mobile, software & growth";
-const pageDescription =
-  "Agentix Solution services: AI automation, AI agent development, website and mobile app development, custom software, SaaS, CRM and dashboard development, API integration, ecommerce, and digital marketing — each built around measurable business outcomes.";
+const pageDescription = "Explore Agentix Solution’s AI agents, workflow automation, software, websites and mobile apps. Compare services and request a free consultation.";
 
 export const metadata: Metadata = {
   title: pageTitle,
