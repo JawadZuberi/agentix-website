@@ -66,7 +66,7 @@ export function Consultation({children}){
  return <section id="contact" className="end-zone">
   <div className="end-wrap end-grid">
    <div><small>07　/　Consultation</small><h2>Request a <em>free consultation.</em></h2>
-   <p>Describe one task that slows your team down and the tools you use. Include your time zone and a convenient time to talk. We’ll email you to agree on a call time.</p>
+   <p>Tell us where your team loses time. We’ll review your request and email you to arrange a call. If you have a preferred time, include your time zone.</p>
    <a href="mailto:info@agentixsolution.com">info@agentixsolution.com</a></div>
    <div className="end-board">{children || <Draft/>}</div>
   </div>

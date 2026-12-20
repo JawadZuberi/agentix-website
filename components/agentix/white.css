@@ -67,3 +67,7 @@ body .ax{background:white;color:#131325;--tone:#5336aa!important}
 .ax .ax-ticket header strong{font-size:15px;letter-spacing:-.02em}
 .ax-ticket header svg{flex:none}
 @media(max-width:820px){.ax-preview{margin-top:22px}}
+
+.ag-workflow-links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:22px;font-size:14px}
+.ax .ag-workflow-links a{display:inline-flex;align-items:center;min-height:44px}
+.ax .ag-workflow-links .ax-primary{padding:12px 18px}

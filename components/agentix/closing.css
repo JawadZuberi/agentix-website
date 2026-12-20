@@ -33,3 +33,17 @@
 @media(max-width:400px){.end-switch button{padding:9px;font-size:13px}.end-zone p{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.end-zone li{animation:endRow .35s ease-out both}.end-zone li:nth-child(2){animation-delay:.055s}.end-zone li:nth-child(3){animation-delay:.11s}}
 @keyframes endRow{from{opacity:.4;transform:translateY(8px)}}
+
+/* The consultation board already provides the outer border and padding. */
+#contact .end-board form:not(.end-draft){padding:0;border:0;background:transparent}
+#contact form :is(input,select,textarea){font-size:16px;color:#191729;border-color:#c7c4d4}
+#contact form :is(input,textarea)::placeholder{color:#716c81}
+#contact form :is(input,summary):focus-visible{outline:3px solid #6644bc;outline-offset:3px}
+#contact form summary{color:#51339c;min-height:44px}
+#contact form p{margin:6px 0 0;font-size:14px;line-height:1.5}
+#contact form :is([id$="-error"],[role="alert"]){color:#9f2038}
+#contact form [aria-invalid="true"]{border-color:#b02c43}
+#contact form button[type="submit"]{min-height:50px;color:#fff;background:linear-gradient(110deg,#3736ac,#782f93,#b53a24);border:0}
+#contact form button[type="submit"]:hover{filter:brightness(.92)}
+#contact form button[type="submit"]:disabled{cursor:wait}
+@media(min-width:821px) and (max-width:1040px){#contact fieldset .grid{grid-template-columns:minmax(0,1fr)}}
