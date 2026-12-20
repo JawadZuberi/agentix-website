@@ -11,7 +11,7 @@ import { services, cases } from "@/lib/content";
 import { site } from "@/lib/site";
 import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
 
-import { workflows } from "@/lib/workflows";
+import { ServiceGuide } from "@/components/services/ServiceGuide";
 
 const summaries: Record<string, string> = {
   "ai-automation": "Automate lead routing, reporting and follow-ups across your existing tools. Explore workflow design and human approval steps.",
@@ -100,26 +100,17 @@ export default async function ServiceDetailPage({ params }: Params) {
           <p className="max-w-2xl text-lg leading-relaxed text-muted">
             {service.description}
           </p>
-          {workflows[service.slug] && (
-            <figure className="mt-8 rounded-3xl border border-line bg-white p-5 sm:p-7">
-              <figcaption className="mb-4 flex items-center gap-3 font-semibold">
-                <Icon name={service.icon} /> Example workflow
-              </figcaption>
-              <ol className="grid gap-3 sm:grid-cols-3">
-                {workflows[service.slug].map((step, index) => (
-                  <li key={step} className="flex items-center gap-3 rounded-xl bg-indigo-50 p-4 font-medium text-indigo-950 even:bg-purple-50 last:bg-orange-50">
-                    <span className="text-gradient font-bold">0{index + 1}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </figure>
-          )}
+          <nav aria-label="On this service page" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-indigo-800">
+            <a href="#agent-demo" className="py-3 hover:underline">Try the agent ↓</a>
+            <a href="#implementation" className="py-3 hover:underline">Implementation process ↓</a>
+            <a href="#included" className="py-3 hover:underline">What’s included ↓</a>
+          </nav>
         </div>
       </div>
+      <ServiceGuide slug={service.slug} />
 
       {/* What this service includes */}
-      <section className="container-x py-16">
+      <section id="included" className="container-x scroll-mt-24 py-16">
         <Reveal>
           <h2 className="display text-3xl font-bold sm:text-4xl">
             What this service <span className="text-gradient">includes.</span>

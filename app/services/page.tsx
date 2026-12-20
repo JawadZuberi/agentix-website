@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { serviceAgents } from "@/lib/serviceAgents";
 import { workflows } from "@/lib/workflows";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
@@ -45,12 +46,12 @@ export default function ServicesPage() {
       <PageHeader
         eyebrow="Services"
         title={<>What do you want to <span className="text-gradient">build?</span></>}
-        intro="Compare ten services through everyday tasks. Choose one to see what’s included and which teams it suits."
+        intro="Compare ten services through everyday tasks. Try a sample agent or explore how we’d implement it for your team."
       />
       <section className="container-x grid gap-4 pb-12 md:grid-cols-2" aria-label="Compare services">
         {services.map(s => (
-          <Link key={s.slug} id={s.slug} href={`/services/${s.slug}`} prefetch={false}
-            className="group flex min-w-0 scroll-mt-28 flex-col gap-4 rounded-3xl border border-line bg-white p-5 transition-colors hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-700 sm:p-7">
+          <article key={s.slug} id={s.slug}
+            className="relative flex min-w-0 scroll-mt-28 flex-col gap-4 rounded-3xl border border-line bg-white p-5 transition-colors hover:border-indigo-400 focus-within:border-indigo-700 sm:p-7">
             <div className="flex items-center gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-grad text-white">
                 <Icon name={s.icon} className="size-6" />
@@ -62,8 +63,13 @@ export default function ServicesPage() {
               <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-violet-800">Example workflow</span>
               {workflows[s.slug].join(" → ")}
             </p>
-            <span className="text-sm font-semibold text-indigo-800 group-hover:underline">See what’s included →</span>
-          </Link>
+            <div className="flex flex-wrap items-center justify-between gap-x-5 text-sm font-semibold text-indigo-800">
+              <Link href={`/services/${s.slug}`} aria-label={`Explore ${s.title}`} prefetch={false}
+                className="py-3 after:absolute after:inset-0 hover:underline">Service details →</Link>
+              <Link href={`/services/${s.slug}#agent-demo`} prefetch={false}
+                className="relative z-10 py-3 hover:underline">Try the {serviceAgents[s.slug].name.toLowerCase()} →</Link>
+            </div>
+          </article>
         ))}
       </section>
       <section className="container-x pb-10">
