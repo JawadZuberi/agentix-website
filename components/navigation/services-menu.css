@@ -1,0 +1,12 @@
+.ag-top .ag-catalog button,.ag-phone summary{padding:12px 15px;border-radius:14px;color:#424253;cursor:pointer}
+.ag-catalog i{font-style:normal}
+.ag-top .ag-menu{width:min(780px,88vw);padding:18px;left:50%;transform:translateX(-50%);top:calc(100% + 8px);animation:none}
+.ag-menu-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ag-menu-links a,.ag-phone details>a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;line-height:1.35}
+.ag-menu-links svg{color:#633aba;flex:none}
+.ag-menu-links a:hover,.ag-menu-links a:focus-visible,.ag-top .ag-catalog button[aria-expanded=true]{background:#f4f0ff;color:#472f97}
+.ag-menu>a{margin-top:10px;border-top:1px solid #eae6f4;color:#5835ac}
+.ag-phone .ag-menu-links{grid-template-columns:1fr}
+.ag-phone details{border-bottom:1px solid #e3e1ed}
+@media(prefers-reduced-motion:no-preference){.ag-menu-links a{transition:background .18s,color .18s}}
+body .ag-top .ag-drop.ag-menu,body .ag-top .ag-drop.ag-phone{background:#fff}

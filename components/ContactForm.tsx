@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactSchema, budgets, type ContactInput } from "@/lib/contactSchema";
+import { site } from "@/lib/site";
 import { services, contactInfo } from "@/lib/content";
 
 const serviceOptions = [...services.map((s) => s.title), "Not sure yet"];
@@ -40,15 +41,15 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (!res.ok) {
-        const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || "Something went wrong.");
+      const result = await res.json().catch(() => null);
+      if (!res.ok || result?.ok !== true || result?.delivered !== true) {
+        throw new Error("Unconfirmed submission");
       }
       setStatus("success");
       reset();
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setServerError(err instanceof Error ? err.message : "Something went wrong.");
+      setServerError("We couldn’t confirm your message. Your details are still here. Try again or email");
     }
   }
 
@@ -67,7 +68,7 @@ export function ContactForm() {
           tabIndex={-1}
           className="display mt-5 text-2xl font-semibold focus-visible:outline-none"
         >
-          Message sent.
+          Enquiry submitted.
         </h3>
         <p className="mt-2 max-w-sm text-muted">
           Thanks — we&rsquo;ll get back to you within one business day. Want to add
@@ -219,7 +220,7 @@ export function ContactForm() {
           aria-live="assertive"
           className="mt-4 rounded-lg border border-accent-red/40 bg-accent-red/10 px-4 py-3 text-sm text-[var(--color-error-text)]"
         >
-          {serverError}
+          {serverError}{" "}<a className="underline break-all" href={`mailto:${site.email}`}>{site.email}</a>.
         </p>
       )}
 

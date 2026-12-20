@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
  * Contact form handler.
  * - Validates with the shared zod schema.
  * - Sends email via Resend when RESEND_API_KEY is set.
- * - Falls back to logging in dev so the form never hard-breaks without a key.
+ * - Rejects requests if email is unavailable. Do not log enquiry details.
  *
  * Env: RESEND_API_KEY, CONTACT_TO (optional, defaults to site.email),
  *      CONTACT_FROM (optional, must be a Resend-verified sender).
@@ -52,27 +52,25 @@ export async function POST(request: Request) {
   ].join("\n");
 
   if (!apiKey) {
-    // Dev fallback: no key configured. Log and succeed so the UX is testable.
-    console.warn("[contact] RESEND_API_KEY not set — logging submission instead:\n" + text);
-    return NextResponse.json({ ok: true, delivered: false });
+    return NextResponse.json({ error: "Email unavailable.", delivered: false }, { status: 503 });
   }
 
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { data: receipt, error } = await resend.emails.send({
       from,
       to,
       replyTo: email,
       subject: `New enquiry from ${name}${company ? ` · ${company}` : ""}`,
       text,
     });
-    if (error) {
-      console.error("[contact] Resend error:", error);
+    if (error || !receipt?.id) {
+      console.error("[contact] Email was not accepted.");
       return NextResponse.json({ error: "Could not send. Try email instead." }, { status: 502 });
     }
     return NextResponse.json({ ok: true, delivered: true });
-  } catch (err) {
-    console.error("[contact] Unexpected error:", err);
+  } catch {
+    console.error("[contact] Provider unavailable.");
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 });
   }
 }

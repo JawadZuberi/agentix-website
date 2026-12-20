@@ -91,7 +91,7 @@ export default function IntegrationOrbit({ paused, toggle }) {
   return (
     <section id="integrations" className="ax-integrations">
       <div>
-        <small>04　/　Integration examples</small>
+        <small>03　/　Integration examples</small>
         <h3>Where does the work go next?</h3>
         <p>Choose a starting app to trace a sample workflow. No accounts are connected.</p>
         <div className="ax-transfer" aria-live="polite" aria-atomic="true">
