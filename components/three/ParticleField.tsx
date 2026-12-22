@@ -25,7 +25,7 @@ const ParticleFieldCanvas = dynamic(
 export function ParticleField() {
   // The home page already owns a WebGL canvas in the agent lab.
   const pathname = usePathname();
-  return pathname === "/" ? null : <BackgroundParticles />;
+  return pathname.startsWith("/work") || pathname === "/about" ? <BackgroundParticles /> : null;
 }
 
 function BackgroundParticles() {

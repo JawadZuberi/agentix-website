@@ -7,7 +7,7 @@ import { guides } from "@/lib/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", "/services", "/work", "/about", "/contact",
-    "/products", "/industries", "/insights",
+    "/products", "/industries", "/insights", "/planner", "/playground", "/trust", "/compare",
     ...products.map(p=>"/products/"+p.slug),
     ...industries.map(i=>"/industries/"+i.slug),
     ...guides.map(g=>"/insights/"+g.slug)

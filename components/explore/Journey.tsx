@@ -28,7 +28,7 @@ function ActiveLink({href,...props}:Props){
     const industry=industries.find(i=>i.slug===url.searchParams.get("industry") || url.pathname==="/industries/"+i.slug);
     if(industry){
       const valid=project(industry.service,{...params,industry:industry.slug});
-      for(const key of ["branch","decision","goal","volume"]){
+      for(const key of ["branch","decision","pick","goal","volume"]){
         const value=valid.query.get(key);
         if(value) url.searchParams.set(key,value);
       }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { update } from "./Journey";
 
-export function Workspace({slug,alternate:a}:{slug:string;alternate:boolean}){
-  const [selected,set]=useState("");
+export function Workspace({slug,alternate:a,selected}:{slug:string;alternate:boolean;selected:string}){
+  const set=(pick:string)=>update({pick,decision:"",branch:a?"1":"0"});
   const pick=(name:string, label:string,disabled=false)=>
     <button key={name} type="button" disabled={disabled} aria-pressed={selected===name}
       onClick={()=>set(selected===name?"":name)}>{label}</button>;

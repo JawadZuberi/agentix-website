@@ -58,6 +58,7 @@ export default function AboutPage() {
         <p>Try the sample call. Compare the rep’s words with the approved offer and decide whether to flag the promise for coaching.</p>
         <Link href="/services/ai-agent-development#agent-demo">Review a sample call →</Link>
         <Link href="/work">Explore project concepts →</Link>
+        <Link href="/trust">How we handle data →</Link>
       </section>
     </div>
   );

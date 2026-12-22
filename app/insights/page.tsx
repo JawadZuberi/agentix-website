@@ -5,5 +5,5 @@ const intro = "Explore sales reviews, scheduling, reconciliation and lead routin
 export const metadata = meta("/insights", "Insights — Practical guides to AI automation", intro);
 
 export default function Page(){
-  return <Hub path="/insights" label="Insights" title="Practical guides to AI automation" intro={intro} items={guides} action="Read guide"/>;
+  return <><Hub path="/insights" label="Insights" title="Practical guides to AI automation" intro={intro} items={guides} action="Read guide"/><div className="container-x pb-16"><a className="font-semibold text-indigo-800" href="/compare">Compare rules, AI agents and human review →</a></div></>;
 }

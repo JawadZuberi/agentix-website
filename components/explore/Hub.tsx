@@ -15,6 +15,10 @@ export function Hub({path,label,title,intro,items,action}:{
   path:string;label:string;title:string;intro:string;items:Entry[];action:string
 }) {
   return <div className="container-x explore">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
+      "@context":"https://schema.org","@type":"ItemList",name:title,
+      itemListElement:items.map((item,index)=>({"@type":"ListItem",position:index+1,name:item.title,url:site.url+path+"/"+item.slug}))
+    }).replace(/</g,"\\u003c")}}/>
     <header className="ex-heading">
       <span>{label}</span>
       <h1>{title}</h1>

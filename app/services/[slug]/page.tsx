@@ -1,3 +1,4 @@
+import { ServiceArt } from "@/components/services/ServiceArt";
 import { project, type Query } from "@/lib/journey";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -103,6 +104,7 @@ export default async function ServiceDetailPage({ params,searchParams }: Params 
           </nav>
         </div>
         <div className="sd-blueprint">
+          <ServiceArt service={service}/>
           <div className="sd-label">The business problem</div>
           <p>{playbooks[slug].problem}</p>
           <ol>{workflows[slug].map((step, i) => (
