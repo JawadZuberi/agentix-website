@@ -37,6 +37,10 @@ function Calculator({ unit, volume, minutes }: Inputs) {
   const cost = setup + recurring * 12;
   const net = gross - cost;
   const roi = cost > 0 ? net / cost * 100 : null;
+  const monthlyValue = gross / 12 - recurring;
+  const payback = monthlyValue > 0 ? setup / monthlyValue : null;
+  const annualPerItem = saved * rate * 12 / 60;
+  const threshold = cost === 0 ? 0 : annualPerItem > 0 ? Math.ceil(cost / annualPerItem) : null;
   const valid = !errors.some(Boolean) && [hours, gross, cost, net, roi ?? 0].every(Number.isFinite);
 
   return (
@@ -70,7 +74,10 @@ function Calculator({ unit, volume, minutes }: Inputs) {
               <div><dt>Annual capacity value</dt><dd>{usd.format(gross)}</dd></div>
               <div><dt>First-year cost</dt><dd>{usd.format(cost)}</dd></div>
               <div><dt>First-year ROI</dt><dd>{roi === null ? "Undefined" : count.format(roi) + "%"}</dd></div>
+              <div><dt>Setup payback</dt><dd>{setup === 0 ? "No setup cost" : payback === null ? "No payback" : payback < 1 ? "Under 1 month" : count.format(payback) + " months"}</dd></div>
+              <div><dt>First-year break-even</dt><dd>{threshold === null ? "Not reachable" : threshold.toLocaleString("en-US") + " / month"}</dd></div>
             </dl>
+            {threshold !== null && items < threshold && <p>At these costs, you’d need {threshold.toLocaleString("en-US")} {unit.toLowerCase()} per month to cover the first year.</p>}
             {roi === null && <p>ROI requires a cost above zero.</p>}
             {net < 0 && <p>At these settings, first-year costs exceed the value of time freed.</p>}
           </> : <p>Check the amounts to see your estimate.</p>}
@@ -79,6 +86,7 @@ function Calculator({ unit, volume, minutes }: Inputs) {
       <details>
         <summary>How the estimate works</summary>
         <p>Monthly volume × minutes saved ÷ 60 gives hours freed per month. We multiply by hourly labor cost and 12, then subtract setup and 12 months of running costs. ROI is that net value divided by total first-year cost, expressed as a percentage.</p>
+        <p>Payback is setup cost divided by the monthly value of time saved after running costs. Break-even is the minimum monthly volume that covers all first-year costs at the chosen rate. Both assume steady usage from month one.</p>
         <p>Time freed creates capacity. Cash savings depend on how your team uses that time. Allow for human review and rollout delays when estimating minutes saved.</p>
       </details>
     </section>

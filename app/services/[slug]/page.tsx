@@ -3,11 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { workflows } from "@/lib/workflows";
 import { playbooks } from "@/lib/playbooks";
-import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/Icon";
-import { WorkCard } from "@/components/WorkCard";
-import { SectionDivider } from "@/components/ui/SectionDivider";
 import { services, cases } from "@/lib/content";
 import { site } from "@/lib/site";
 import { jsonLdScript, breadcrumbLd } from "@/lib/jsonld";
@@ -116,64 +113,26 @@ export default async function ServiceDetailPage({ params }: Params) {
       </header>
       <ServiceGuide slug={service.slug} />
 
-      {/* What this service includes */}
-      <section id="included" className="container-x scroll-mt-24 py-16">
-        <Reveal>
-          <h2 className="display text-3xl font-bold sm:text-4xl">
-            What this service <span className="text-gradient">includes.</span>
-          </h2>
-        </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          {service.includes.map((item, i) => (
-            <Reveal key={item} delay={(i % 2) * 0.06}>
-              <div className="card-hover flex h-full items-start gap-4 rounded-2xl border border-line bg-surface/40 p-6">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-grad text-sm font-bold text-white">
-                  {i + 1}
-                </span>
-                <p className="text-fg">{item}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="container-x sd-guide sd-handover">
-        <h2>What you receive</h2>
-        <ul>{playbooks[slug].deliverables.map(item => <li key={item}>{item}</li>)}</ul>
-        <h3>Best for</h3>
+      <section id="included" className="container-x sd-guide sd-handover scroll-mt-28">
+        <h2>Scope and handover</h2>
         <p>{service.bestFor}</p>
+        <details><summary>What’s included</summary>
+          <ul>{service.includes.map(item => <li key={item}>{item}</li>)}</ul>
+        </details>
+        <details><summary>What you receive</summary>
+          <ul>{playbooks[slug].deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+        </details>
         <h2>Common questions</h2>
         {playbooks[slug].faq.map(([question, answer]) => (
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>
         ))}
+        {related.length > 0 && <details><summary>Related project concepts</summary>
+          {related.map(item => <div key={item.slug}><Link href={`/work/${item.slug}`}>{item.title} →</Link></div>)}
+        </details>}
       </section>
 
-      {related.length > 0 && (
-        <div className="container-x pt-8">
-          <SectionDivider />
-        </div>
-      )}
-
-      {/* Related work */}
-      {related.length > 0 && (
-        <section className="container-x py-16">
-          <Reveal>
-            <h2 className="display text-3xl font-bold sm:text-4xl">
-              Related <span className="text-gradient">concepts.</span>
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {related.map((c, i) => (
-              <Reveal key={c.slug} delay={(i % 2) * 0.08}>
-                <WorkCard item={c} />
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* CTA + next service */}
-      <section className="container-x py-16">
+      <section id="service-contact" className="container-x py-12">
         <div className="flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm text-faint">Ready when you are</p>
