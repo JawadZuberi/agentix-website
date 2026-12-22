@@ -46,6 +46,7 @@ export default function Showcase() {
         <small>Suggested workflow</small>
         <p>{action}</p>
         <div className="ag-workflow-links">
+          <a href="/industries">All industry guides →</a>
           <a className="ax-primary" href="#contact" onClick={prepareBrief}>Discuss this workflow →</a>
           {service && <a href={`/services/${slug}`}>Explore {service.title} →</a>}
         </div>

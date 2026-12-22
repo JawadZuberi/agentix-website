@@ -2,11 +2,16 @@ import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
 import { cases, services } from "@/lib/content";
 
+import { products, industries } from "@/lib/catalog";
+import { guides } from "@/lib/guides";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  // NOTE: /blog is intentionally excluded — it is a thin placeholder the
-  // pages agent marks noindex, so it must not appear in the sitemap.
-  // Routes below cover static pages plus every dynamic service/work slug.
-  const routes = ["", "/services", "/work", "/about", "/contact"].map(
+  const routes = ["", "/services", "/work", "/about", "/contact",
+    "/products", "/industries", "/insights",
+    ...products.map(p=>"/products/"+p.slug),
+    ...industries.map(i=>"/industries/"+i.slug),
+    ...guides.map(g=>"/insights/"+g.slug)
+  ].map(
     (path) => ({
       url: `${site.url}${path}`,
       lastModified: new Date(),

@@ -71,6 +71,7 @@ export default function Studio() {
       </div>
       <div className="studio-foot">
         <a href="#contact" onClick={discuss}>Discuss {demos[index][1]} →</a>
+        <a href="/products">Explore AI products →</a>
         <a href="#roles" onClick={() => { const more = document.querySelector(".ax-more"); if (more) more.open = true; }}>Explore all six agent roles ↓</a>
       </div>
     </section>
