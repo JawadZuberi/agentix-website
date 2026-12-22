@@ -32,3 +32,19 @@ export const pilots: Record<string, {
     systems:["Source records","Reconciliation rules","Exception dashboard"]
   }
 };
+
+export const timelines:Record<string,string[]> = {
+  "sales-qa":["Week 1 · Match anonymized calls to approved offers and agree on scoring criteria.","Week 2 · Compare flagged quotes with manager reviews. Check false alarms before coaching begins."],
+  "customer-support":["Week 1 · Map frequent requests and identify exceptions that require a specialist.","Week 2 · Connect a test inbox and verify record permissions.","Week 3 · Compare draft responses with staff replies and inspect escalations."],
+  "voice-agent":["Week 1 · Agree on call scripts, consent procedures and when to transfer a call.","Week 2 · Test sample audio with dates, names and interruptions.","Week 3 · Verify task assignments in a test CRM.","Week 4 · Review missed details with supervisors before a limited rollout."],
+  "lead-automation":["Week 1 · Trace duplicate submissions and agree on account ownership rules.","Week 2 · Replay test enquiries, verify assignments and compare follow-up times."],
+  "operations-dashboard":["Week 1 · Assign an owner and source to each metric.","Week 2 · Reconcile test imports against source totals and identify missing records.","Week 3 · Review discrepancies, refresh timing and sign-off with analysts."]
+};
+
+export const assumptions:Record<string,[string,number,number]>={
+  publishing:["Author calls",160,8],"real-estate":["Viewing requests",220,5],
+  healthcare:["Scheduling requests",500,3],ecommerce:["Return cases",360,4],
+  finance:["Incoming payments",900,2],education:["Applications",420,5],
+  legal:["Intake records",120,6],startups:["Trial workspaces",700,2],
+  "local-businesses":["Dispatch calls",300,5],enterprise:["Purchase requests",1500,2]
+};

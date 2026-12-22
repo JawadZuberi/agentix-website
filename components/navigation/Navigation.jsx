@@ -1,5 +1,6 @@
 "use client";
 
+import { readQuery, project } from "@/lib/journey";
 import { useSearchParams } from "next/navigation";
 import { products, industries } from "@/lib/catalog";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -24,11 +25,14 @@ function ProjectLink({pathname, render, fallback}) {
   const product = products.find(p=>pathname==="/products/"+p.slug);
   const industry = industries.find(i=>pathname==="/industries/"+i.slug ||
     (product?.slug===i.product && params.getAll("industry").length===1 && params.get("industry")===i.slug));
-  const service = industry?.service ?? product?.service;
+  const service = industry?.service ?? product?.service ?? (pathname.startsWith("/services/") ? pathname.split("/")[2] : "");
   if (!service) return render(fallback);
-  const query = new URLSearchParams({service,product:industry?.product ?? product.slug});
-  if (industry) query.set("industry",industry.slug);
-  return render("/contact?"+query+"#enquiry");
+  const values=readQuery(params);
+  if(product || industry){
+    values.product=industry?.product ?? product.slug;
+    values.industry=industry?.slug;
+  }
+  return render("/contact?"+project(service,values).query+"#enquiry");
 }
 
 export default function Navigation({pathname, links, brand, Anchor, contact, preview}) {
@@ -43,7 +47,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   const inLab = Boolean(current) && current!=="contact" && (!inServices || preview);
   const contactState = pathname==="/contact" ? "page" : current==="contact" ? "location" : undefined;
   const focusEdge = useRef(null);
-  const consultation = render => /^\/(products|industries)\//.test(pathname)
+  const consultation = render => /^\/(products|industries|services)\//.test(pathname)
     ? <Suspense fallback={render(contact)}><ProjectLink pathname={pathname} render={render} fallback={contact}/></Suspense>
     : render(contact);
   const pages = links.filter(item => item.href !== "/contact");

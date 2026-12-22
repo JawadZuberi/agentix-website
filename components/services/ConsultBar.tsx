@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export function ConsultBar({slug}:{slug:string}) {
+export function ConsultBar({enquiry}:{enquiry:string}) {
   const [visible,show] = useState(false);
   useEffect(()=>{
     const start=document.getElementById("agent-demo");
@@ -18,5 +18,5 @@ export function ConsultBar({slug}:{slug:string}) {
     update();
     return ()=>{ observer.disconnect(); document.removeEventListener("focusin",update); document.removeEventListener("focusout",update); };
   },[]);
-  return visible ? <Link className="sd-consult" href={`/contact?service=${slug}#enquiry`}>Free consultation →</Link> : null;
+  return visible ? <Link className="sd-consult" href={enquiry+"#enquiry"}>Free consultation →</Link> : null;
 }

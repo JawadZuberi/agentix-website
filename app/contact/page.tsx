@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { products, industries } from "@/lib/catalog";
+import { project, cases, type Query } from "@/lib/journey";
 import { serviceAgents } from "@/lib/serviceAgents";
 import { ContactForm } from "@/components/ContactForm";
 import { site } from "@/lib/site";
@@ -29,22 +29,27 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({searchParams}: {
-  searchParams: Promise<{service?: string | string[]; sample?: string | string[]; product?: string; industry?: string}>;
+  searchParams: Promise<Query>;
 }) {
   const params = await searchParams;
   const selected = services.find(item => item.slug === params.service);
   const agent = selected && serviceAgents[selected.slug];
   const sample = params.sample === "0" || params.sample === "1"
     ? agent?.examples[Number(params.sample)] : undefined;
-  const industry = industries.find(i=>i.slug===params.industry && i.service===selected?.slug);
-  const product = products.find(p=>p.slug===params.product && (industry ? industry.product===p.slug : p.service===selected?.slug));
-  const brief = industry && product
+  const {industry,product,branch,decision,advice}=project(selected?.slug ?? "",params);
+  const intro = industry && product
     ? `I’d like to explore the ${product.title} demo for our ${industry.title} team. Can we discuss ${selected?.title} and how to connect our existing tools?`
     : product ? `I’d like to discuss the ${product.title} demo and how it could work with our existing tools.`
     : industry ? `I’d like to discuss a project for our team based on the ${industry.title} workflow example.`
     : selected && agent
     ? `I’m interested in ${selected.title}. I’d like to discuss how the ${agent.name.toLowerCase()}${sample ? " (" + sample.label + ")" : ""} could fit our process.`
     : "";
+  const brief = [intro,
+    industry && `Sample case · ${cases[industry.slug][branch][0]}`,
+    industry && decision && (decision==="queue" ? "Demo decision · Queue proposal" : "Demo decision · Hold for review"),
+    product && sample && "Service example · "+sample.label,
+    advice && "Suggested pilot · "+advice
+  ].filter(Boolean).join("\n");
   return (
     <div className="container-x co-page co-contact">
       <header>

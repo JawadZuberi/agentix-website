@@ -1,3 +1,4 @@
+import { project, type Query } from "@/lib/journey";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -56,8 +57,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function ServiceDetailPage({ params }: Params) {
+export default async function ServiceDetailPage({ params,searchParams }: Params & {searchParams:Promise<Query>}) {
   const { slug } = await params;
+  const context=project(slug,await searchParams);
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
@@ -111,7 +113,7 @@ export default async function ServiceDetailPage({ params }: Params) {
           ))}</ol>
         </div>
       </header>
-      <ServiceGuide slug={service.slug} />
+      <ServiceGuide slug={service.slug} context={context} />
 
       <section id="included" className="container-x sd-guide sd-handover scroll-mt-28">
         <h2>Scope and handover</h2>
@@ -140,7 +142,7 @@ export default async function ServiceDetailPage({ params }: Params) {
               Let&rsquo;s scope your {service.title.toLowerCase()} project.
             </h2>
           </div>
-          <Button href={`/contact?service=${slug}#enquiry`} arrow>
+          <Button href={"/contact?"+context.query+"#enquiry"} arrow>
             {service.cta}
           </Button>
         </div>

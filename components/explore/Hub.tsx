@@ -1,3 +1,4 @@
+import { JourneyLink } from "./Journey";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
@@ -38,7 +39,7 @@ export function Discuss({service,product,industry}:{service:string;product?:stri
   if(product) query.set("product",product);
   if(industry) query.set("industry",industry);
   return <div className="ex-links">
-    <Link className="ex-button" href={"/contact?"+query.toString()+"#enquiry"}>Discuss your project →</Link>
-    <Link href={"/services/"+service}>See the implementation plan ↗</Link>
+    <JourneyLink className="ex-button" href={"/contact?"+query.toString()+"#enquiry"}>Discuss your project →</JourneyLink>
+    <JourneyLink href={"/services/"+service+"?"+query.toString()+"#implementation"}>See the implementation plan ↗</JourneyLink>
   </div>;
 }

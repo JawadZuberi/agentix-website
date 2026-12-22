@@ -8,7 +8,7 @@ import type { ServiceAgent } from "@/lib/serviceAgents";
 
 type Phase = "ready" | "review" | "approved" | "held";
 
-export function AgentDemo({ slug, examples, owner }: Pick<ServiceAgent, "examples" | "owner"> & {slug: string}) {
+export function AgentDemo({ slug, enquiry, examples, owner }: Pick<ServiceAgent, "examples" | "owner"> & {slug: string;enquiry:string}) {
   const [note, setNote] = useState("");
   const [deadline, setDeadline] = useState("Next business day");
   const [choice, setChoice] = useState(0);
@@ -82,7 +82,7 @@ export function AgentDemo({ slug, examples, owner }: Pick<ServiceAgent, "example
           <button type="button" onClick={() => change("review")}>Review again</button>
           <button type="button" onClick={() => { setChoice(1-choice); setNote(""); change("ready"); }}>Try other sample →</button>
         </div>}
-        <Link href={`/contact?service=${slug}&sample=${choice}#enquiry`} prefetch={false}>Discuss this scenario →</Link>
+        <Link href={`${enquiry}&sample=${choice}#enquiry`} prefetch={false}>Discuss this scenario →</Link>
       </div>
     </div>
   );
