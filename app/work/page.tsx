@@ -40,7 +40,8 @@ export default function WorkPage() {
         intro={`Browse ${projectCount} examples across ${serviceCount} service areas. Each scenario shows a possible approach. All figures are illustrative design targets.`}
       />
       <div className="container-x -mt-5 mb-8 flex flex-wrap gap-5 text-sm font-semibold text-indigo-800">
-        <Link href="/#agents">Try the interactive demos →</Link>
+        <Link href="/playground">Test a workflow →</Link>
+        <Link href="/compare">Compare automation methods →</Link>
         <Link href="/contact">Discuss your project →</Link>
       </div>
       <WorkGallery cases={cases} />

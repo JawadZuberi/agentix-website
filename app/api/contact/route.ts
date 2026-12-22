@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { httpsEndpoint, overLimit } from "@/lib/intake";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { contactSchema } from "@/lib/contactSchema";
@@ -13,6 +15,8 @@ import { site } from "@/lib/site";
  *      CONTACT_FROM (optional, must be a Resend-verified sender).
  */
 export async function POST(request: Request) {
+  if(overLimit(request,"contact",6)) return NextResponse.json({error:"Try again later."},{status:429});
+  if(Number(request.headers.get("content-length"))>40000) return NextResponse.json({error:"Input too long."},{status:413});
   let body: unknown;
   try {
     body = await request.json();
@@ -67,6 +71,25 @@ export async function POST(request: Request) {
     if (error || !receipt?.id) {
       console.error("[contact] Email was not accepted.");
       return NextResponse.json({ error: "Could not send. Try email instead." }, { status: 502 });
+    }
+    const webhook=httpsEndpoint(process.env.AGENTIX_CRM_URL);
+    const token=process.env.AGENTIX_CRM_TOKEN;
+    const confirm=process.env.AGENTIX_CONFIRMATIONS==="enabled";
+    if((webhook && token) || confirm){
+      after(async()=>{
+        const tasks:Promise<unknown>[]=[];
+        if(webhook && token) tasks.push(fetch(webhook,{
+          method:"POST",signal:AbortSignal.timeout(6000),redirect:"error",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"Idempotency-Key":receipt.id},
+          body:JSON.stringify({id:receipt.id,source:"agentix",name,email,phone,company,service,budget,message})
+        }).then(r=>{if(!r.ok) throw Error("CRM unavailable");}));
+        if(confirm) tasks.push(resend.emails.send({
+          from,to:email,replyTo:site.email,subject:"Your enquiry reached Agentix",
+          text:"Thank you for contacting Agentix Solution. Our team will review your request and follow up by email. This message confirms receipt only. No appointment has been booked."
+        }).then(r=>{if(r.error || !r.data?.id) throw Error("Confirmation failed");}));
+        const results=await Promise.allSettled(tasks);
+        for(const result of results) if(result.status==="rejected") console.error("[contact] Follow-up integration failed.");
+      });
     }
     return NextResponse.json({ ok: true, delivered: true });
   } catch {

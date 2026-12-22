@@ -1,3 +1,4 @@
+import { Metrics } from "@/components/Metrics";
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
@@ -22,6 +23,7 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} — ${site.tagline}`,
@@ -69,6 +71,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={jsonLdScript(websiteLd())}
         />
+        {process.env.AGENTIX_METRICS==="enabled" && <Metrics />}
         <Cursor />
         <RouteTransition />
         <SmoothScroll />

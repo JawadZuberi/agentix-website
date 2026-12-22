@@ -80,6 +80,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
       if (!res.ok || result?.ok !== true || result?.delivered !== true) {
         throw new Error("Unconfirmed submission");
       }
+      window.dispatchEvent(new Event("agentix:enquiry-accepted"));
       setStatus("success");
       lastBrief.current = "";
       reset({ service: "", message: "", name: "", email: "", phone: "", company: "", budget: "", website: "" });
@@ -286,6 +287,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
         </details>
       </fieldset>
 
+      <p className="mt-4 text-sm text-muted">Use business contact details and omit confidential records. <a className="underline" href="/trust#enquiries" target="_blank" rel="noopener noreferrer">How we handle enquiries ↗</a></p>
       {serverError && (
         <p
           role="alert"

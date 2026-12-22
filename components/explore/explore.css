@@ -87,3 +87,7 @@
 .arch button+button:before{content:"→";position:absolute;left:-18px;top:40%;color:#53439f}
 @media(max-width:860px){.arch button+button:before{content:"↓";left:20px;top:-23px}}
 .explore :is(select,button):focus-visible{outline:3px solid #6044c4;outline-offset:3px}
+.lab-switch span[aria-current]{display:inline-flex;align-items:center;padding:10px 16px;min-height:44px;background:#39257b;border-radius:24px;color:#fff;font-size:15px;font-weight:560}
+.lab-options button:disabled,.lab-options button:disabled:hover{background:#eeeaf4;color:#574f6a;cursor:not-allowed;border-color:#ccc5dd}
+.explore .ex-section[id]{scroll-margin-top:110px}
+.explore .ex-section p a{display:inline;text-decoration:underline;overflow-wrap:anywhere}

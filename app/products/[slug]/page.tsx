@@ -34,8 +34,8 @@ export default async function Product(props:Props & {searchParams:Promise<{indus
   return <div className="container-x explore">
     <Intro path="/products" label="AI Products" item={industry ? {...p,summary:industry.summary} : p}/>
     <nav className="lab-switch" aria-label="Choose a demo">
-      <Link href={"/products/"+p.slug} aria-current={!industry?"page":undefined}>Product demo</Link>
-      {related.map(i=><Link key={i.slug} href={"/products/"+p.slug+"?industry="+i.slug} aria-current={industry===i?"page":undefined}>{i.title}</Link>)}
+      {industry ? <Link href={"/products/"+p.slug}>Product demo</Link> : <span aria-current="page">Product demo</span>}
+      {related.map(i=>industry===i ? <span key={i.slug} aria-current="page">{i.title}</span> : <Link key={i.slug} href={"/products/"+p.slug+"?industry="+i.slug}>{i.title}</Link>)}
     </nav>
     {industry ? <Scenario key={industry.slug} slug={industry.slug} title={industry.title}/> : <section className="ex-preview" aria-label={p.title+" simulation"}>
       <p><strong>Simulation · Sample data only.</strong> {p.task}</p>

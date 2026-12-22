@@ -48,7 +48,7 @@ export type Query = Record<string,string|string[]|undefined>;
 
 export function readQuery(params: Pick<URLSearchParams,"getAll">) {
   const result: Query = {};
-  for (const key of ["product","industry","branch","decision","goal","volume"]) {
+  for (const key of ["product","industry","branch","decision","pick","goal","volume"]) {
     const values=params.getAll(key);
     if(values.length===1) result[key]=values[0];
   }
@@ -65,6 +65,15 @@ export function recommendation(goal:unknown,volume:unknown) {
   return priority && pilot ? priority+". "+pilot : "";
 }
 
+export function validPick(slug:string,alternate:boolean,value:unknown){
+  const allowed:Record<string,string[]>={
+    publishing:["offer"],"real-estate":["A12","B07"],healthcare:alternate?["10:30","14:00"]:["prompt"],
+    ecommerce:["reply"],finance:["118","127"],education:["draft"],legal:["check"],
+    startups:["gap"],"local-businesses":["route"],enterprise:["audit"]
+  };
+  return typeof value==="string" && allowed[slug]?.includes(value) ? value : "";
+}
+
 export function project(service:string, params:Query) {
   const industry=industries.find(i=>i.service===service && i.slug===params.industry);
   const product=products.find(p=>p.slug===(industry?.product ?? params.product) && (industry || p.service===service));
@@ -72,7 +81,10 @@ export function project(service:string, params:Query) {
   if(product) query.set("product",product.slug);
   if(industry) query.set("industry",industry.slug);
   const branch=params.branch==="1" ? 1 : 0;
-  const decision=params.decision==="queue" || params.decision==="hold" ? params.decision : "";
+  const pick=industry ? validPick(industry.slug,branch===1,params.pick) : "";
+  if(pick) query.set("pick",pick);
+  const blocked=industry?.slug==="finance" && (branch===0 || pick==="118");
+  const decision=blocked && params.decision==="queue" ? "" : params.decision==="queue" || params.decision==="hold" ? params.decision : "";
   if(industry && (params.branch==="0" || params.branch==="1" || decision)){
     query.set("branch",String(branch));
     if(decision) query.set("decision",decision);
@@ -82,5 +94,5 @@ export function project(service:string, params:Query) {
     query.set("goal",String(params.goal));
     query.set("volume",String(params.volume));
   }
-  return {industry,product,query,branch,decision,advice};
+  return {industry,product,query,branch,decision,advice,pick};
 }

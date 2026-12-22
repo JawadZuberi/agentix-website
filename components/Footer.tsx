@@ -1,31 +1,45 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { nav, site } from "@/lib/site";
+import "./agentix/footer.css";
 
 export function Footer() {
+  const groups = [
+    {title:"Explore", links:nav.filter(item=>item.href!=="/contact")},
+    {title:"Get started", links:[
+      {href:"/playground",label:"AI playground"},
+      {href:"/planner",label:"Project planner"},
+      {href:"/#agents",label:"Product demos"},
+      {href:"/compare",label:"Compare automation"},
+      {href:"/trust",label:"Trust center"},
+      {href:"/contact",label:"Free consultation"}
+    ]}
+  ];
   return (
-    <footer className="border-t border-line bg-gradient-to-br from-white via-violet-50/50 to-orange-50/60">
-      <div className="container-x py-10 text-sm text-muted">
-        <div className="flex flex-wrap items-start justify-between gap-8">
-          <Logo />
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-4">
-            {nav.map(({href,label}) => <Link key={href} href={href}>{label}</Link>)}
-            <Link href="/#agents">Product demos</Link>
-            <Link href="/#projects">Examples</Link>
-          </nav>
-          <address className="grid gap-2 not-italic">
+    <footer className="ag-footer">
+      <div className="container-x">
+        <div className="ag-foot-grid">
+          <div>
+            <Logo />
+            <p>What would you like your team to spend less time on?</p>
+            <Link className="ag-foot-plan" href="/planner">Plan a project →</Link>
+          </div>
+          {groups.map(({title,links})=><nav key={title} aria-label={"Footer · "+title}>
+            <strong>{title}</strong>
+            {links.map(({href,label})=><Link key={href} prefetch={false} href={href}>{label}</Link>)}
+          </nav>)}
+          <address>
+            <strong>Contact</strong>
             <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+            <a href={`tel:${site.phone.replace(/\s/g,"")}`}>{site.phone}</a>
             <span>{site.location}</span>
           </address>
         </div>
-        <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-line pt-5">
-          <p>© {new Date().getFullYear()} {site.name}</p>
-          <div className="flex flex-wrap gap-4">
-            {Object.entries(site.social).filter(([,url]) => Boolean(url)).map(([key,url]) =>
-              <a key={key} href={url} className="capitalize" rel="noreferrer" target="_blank">{key}</a>)}
-            <a href="#main">Back to top ↑</a>
-          </div>
+        <div className="ag-foot-meta">
+          <span>© {new Date().getFullYear()} {site.name}</span>
+          {Object.entries(site.social).filter(([,url]) => Boolean(url)).map(([key,url]) =>
+            <a key={key} href={url} className="capitalize" rel="noreferrer" target="_blank">{key}</a>)}
+          <a href="#main">Back to top ↑</a>
         </div>
       </div>
     </footer>

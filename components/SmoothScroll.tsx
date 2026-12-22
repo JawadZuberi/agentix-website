@@ -1,45 +1,26 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-
 import { useEffect } from "react";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-/**
- * Initializes Lenis smooth scrolling and drives it from GSAP's ticker so
- * Lenis and ScrollTrigger stay in sync. Disabled when the user prefers
- * reduced motion (native scroll takes over).
- */
-export function SmoothScroll() {
-  const pathname = usePathname();
-  useEffect(() => {
-    if (pathname === "/") return;
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const onTick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
-    };
-  }, [pathname]);
-
+export function SmoothScroll(){
+  const path=usePathname();
+  useEffect(()=>{
+    if(!path.startsWith("/work") && path!=="/about") return;
+    const motion=matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed=false;
+    let destroy:(()=>void)|undefined;
+    async function start(){
+      if(motion.matches) return;
+      const {default:Lenis}=await import("lenis");
+      if(disposed || motion.matches) return;
+      const scroll=new Lenis({autoRaf:true,duration:0.85,allowNestedScroll:true,anchors:true});
+      destroy=()=>scroll.destroy();
+    }
+    const change=()=>{destroy?.();destroy=undefined;if(!motion.matches) void start().catch(()=>{});};
+    change();
+    motion.addEventListener("change",change);
+    return ()=>{disposed=true;motion.removeEventListener("change",change);destroy?.();};
+  },[path]);
   return null;
 }

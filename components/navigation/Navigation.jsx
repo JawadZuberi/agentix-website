@@ -20,6 +20,18 @@ const sections = [
   ["projects","Examples","Compare two workflows"]
 ];
 
+const groups = [
+  ["AI & operations", ["ai-agent-development","ai-automation","crm-dashboard-development","api-integration"]],
+  ["Software & apps", ["software-development","mobile-app-development","saas-development"]],
+  ["Web & growth", ["website-development","ecommerce-development","digital-marketing"]]
+];
+
+const tools = [
+  ["/playground","AI playground","Explore a sample task"],
+  ["/planner","Project planner","Scope a pilot"],
+  ["/trust","Trust center","Review our approach to data"]
+];
+
 function ProjectLink({pathname, render, fallback}) {
   const params = useSearchParams();
   const product = products.find(p=>pathname==="/products/"+p.slug);
@@ -44,7 +56,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   const serviceButton = useRef(null);
   const local = preview || pathname === "/";
   const inServices = current==="services" || pathname==="/services" || pathname.startsWith("/services/");
-  const inLab = Boolean(current) && current!=="contact" && (!inServices || preview);
+  const inLab = tools.some(([url])=>url===pathname) || Boolean(current) && current!=="contact" && (!inServices || preview);
   const contactState = pathname==="/contact" ? "page" : current==="contact" ? "location" : undefined;
   const focusEdge = useRef(null);
   const consultation = render => /^\/(products|industries|services)\//.test(pathname)
@@ -142,12 +154,26 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
        onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>
       {label}<span>{hint}</span>
     </a>);
-  const catalog = services.map(({slug,title,icon})=>(
+  const resources = !preview && (
+    <div className="ag-tools">
+      <strong>Tools & resources</strong>
+      {tools.map(([url,label,description])=>
+        <Anchor key={url} href={url} prefetch={false} onClick={close} aria-current={pathname===url?"page":undefined}>
+          {label} ↗<span>{description}</span>
+        </Anchor>)}
+    </div>
+  );
+  const catalog = groups.map(([name,slugs])=>
+    <div key={name}>
+      <strong>{name}</strong>
+      {services.filter(s=>slugs.includes(s.slug)).map(({slug,title,icon})=>(
     <Anchor key={slug} href={"/services/"+slug} prefetch={false} onClick={close}
       aria-current={pathname==="/services/"+slug?"page":undefined}>
       <Icon name={icon} width={20} height={20}/>{title}
     </Anchor>
-  ));
+      ))}
+    </div>
+  );
   const routes = pages.filter(item=>item.href!=="/services").map(({href,label})=>
     <Anchor key={href} href={href} onClick={close}
       aria-current={pathname===href || pathname.startsWith(href+"/")?"page":undefined}>
@@ -164,7 +190,10 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
             <button ref={desktop} data-active={inLab || undefined} onClick={()=>toggle("desktop")} aria-expanded={panel==="desktop"} aria-controls="ag-list">
               Demos <i aria-hidden="true">⌄</i>
             </button>
-            <div hidden={panel!=="desktop"} id="ag-list" className="ag-drop">{demos}</div>
+            <div hidden={panel!=="desktop"} id="ag-list" className="ag-drop ag-lab">
+              <div className="ag-demos"><strong>Interactive demos</strong>{demos}</div>
+              {panel==="desktop" && resources}
+            </div>
           </div>
           {!preview && <div className="ag-catalog" onBlur={e=>{
             if(!e.currentTarget.contains(e.relatedTarget)) close();
@@ -173,6 +202,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
             <div id="service-menu" hidden={panel!=="services"} className="ag-drop ag-menu">
               <div className="ag-menu-links">{panel==="services" && catalog}</div>
               <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>
+              {panel==="services" && <Anchor href="/planner" prefetch={false} onClick={close}>Plan a project →</Anchor>}
             </div>
           </div>}
           {preview ? sections.slice(3).map(([id,label])=>
@@ -191,7 +221,9 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
           <div className="ag-menu-links">{panel==="mobile" && catalog}</div>
           <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>
         </details>}
-        {routes}{demos}
+        {routes}
+        {panel==="mobile" && resources}
+        <div className="ag-demos"><strong>Interactive demos</strong>{demos}</div>
       </nav>
     </header>
   );
