@@ -214,7 +214,6 @@ export default async function ContactPage({searchParams}: {
                 <div key={s.label}>
                   <Counter
                     to={s.to}
-                    prefix={s.prefix}
                     suffix={s.suffix}
                     className="display text-2xl font-bold text-gradient sm:text-3xl"
                   />
