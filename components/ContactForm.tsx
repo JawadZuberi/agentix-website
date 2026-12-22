@@ -20,7 +20,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
   initialService?: string;
   initialMessage?: string;
 } = {}) {
-  const lastBrief = useRef("");
+  const lastBrief = useRef(initialMessage);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle"
   );
@@ -81,7 +81,8 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
         throw new Error("Unconfirmed submission");
       }
       setStatus("success");
-      reset();
+      lastBrief.current = "";
+      reset({ service: "", message: "", name: "", email: "", phone: "", company: "", budget: "", website: "" });
     } catch {
       setStatus("error");
       setServerError(controller.signal.aborted
@@ -211,7 +212,19 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
               <label className={labelCls} htmlFor="service">
                 Service
               </label>
-              <select id="service" className={field}  {...register("service")}>
+              <select id="service" className={field}  {...register("service", {
+                onChange(event) {
+                  const selected = event.target.value;
+                  const previous = lastBrief.current;
+                  if (!previous || getValues("message") !== previous) return;
+                  const draft = selected === initialService && initialMessage ? initialMessage
+                    : selected && selected !== "Not sure yet"
+                      ? `I’m interested in ${selected}. I’d like to discuss the scope and next steps for our team.`
+                      : "I’d like help choosing the right service for our project.";
+                  lastBrief.current = draft;
+                  setValue("message", draft, { shouldValidate: true });
+                },
+              })}>
                 <option value="">
                   Select a service
                 </option>
