@@ -1,7 +1,7 @@
 import { Hub, meta } from "@/components/explore/Hub";
 import { industries } from "@/lib/catalog";
 
-const intro = "Follow an example request through three decisions and see what to measure in a pilot.";
+const intro = "Compare two sample cases, review the agent’s proposal and decide what your team should do next.";
 export const metadata = meta("/industries", "Industries — Find your industry", intro);
 
 export default function Page(){

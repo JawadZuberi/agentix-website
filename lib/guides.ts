@@ -1,5 +1,41 @@
 export const guides = [
   {
+    slug:"payment-reconciliation-exceptions", title:"When should a payment stay unmatched?", topic:"Finance operations",
+    product:"operations-dashboard", industry:"finance",
+    summary:"Test a reconciliation queue with two identical balances, a missing reference and a duplicate payment notification.",
+    sections:[
+      ["Build a deliberately difficult sample","Create two open invoices for $720 from the same customer. Give them different invoice references. Import a $720 payment with the payer name and no reference. A system that always picks the oldest invoice will look fast, even when the customer meant to pay the newer one."],
+      ["Show the reason for each match","Display both invoices with the fields that agree. Mark the missing reference explicitly. Ask the reviewer to attach the remittance advice and record why they selected an invoice. Keep the original payment visible after the decision."],
+      ["Replay the notification","Send the same sample event through the test queue twice. The second copy should point back to the original decision. A separate payment of the same amount with a new transaction ID needs its own review."],
+      ["Measure corrections as well as speed","Count how many suggested matches reviewers overturn. Track how long ambiguous cases wait and inspect the oldest five each week. A short queue can hide mistakes if staff routinely correct entries after posting."]
+    ],
+    exercise:"Remove the reference from one test payment, restore it, then replay the same event. Check whether your team can explain all three outcomes from the activity history."
+  },
+  {
+    slug:"appointment-rescheduling-workflow", title:"How to pilot an appointment scheduling assistant", topic:"Healthcare operations",
+    product:"customer-support", industry:"healthcare",
+    summary:"Design a scheduling handoff that keeps incomplete requests, unavailable slots and reminder updates visible to staff.",
+    sections:[
+      ["Start with one type of request","Use fictional bookings for a single clinic. Limit the first exercise to moving an existing visit. Give staff a separate route for anything outside scheduling. Agree on who can view the booking and who can confirm a change."],
+      ["Test missing information","Try the message ‘Can I come on Friday instead?’ without a clinic name. A useful draft asks which clinic to use through the approved channel. Staff should be able to see that no appointment changed."],
+      ["Make two requests compete","Have two schedulers select the same sample slot. Recheck availability at confirmation. If the slot is taken, offer alternatives and preserve the original booking until staff confirm another time."],
+      ["Inspect the reminder queue","After a confirmed move, check that the previous reminder is cancelled and only one replacement remains. Review incomplete requests, duplicate reminders and staff corrections alongside response times."]
+    ],
+    exercise:"Run a missing-clinic request and a verified booking through the demo. Write down the point at which your scheduler needs to take control."
+  },
+  {
+    slug:"voice-agent-pilot-costs", title:"What goes into the cost of a voice agent?", topic:"Implementation costs",
+    product:"voice-agent", industry:"local-businesses",
+    summary:"Separate setup, call usage and review time before comparing a voice workflow with your current dispatch process.",
+    sections:[
+      ["Price the complete handoff","Include the work to connect the phone system, map fields to the dispatch record and test exceptions. In an illustrative $2,500 setup budget, $900 might go to field mapping, $1,000 to integration and $600 to testing. Replace every amount with your own estimate."],
+      ["Estimate monthly usage","At 300 calls averaging four minutes, plan for 1,200 minutes. At an illustrative $0.10 per minute that is $120. Add $80 for recurring support and the monthly example reaches $200. Check which charges are already bundled in your provider quote."],
+      ["Subtract the time people still spend","If preparing a work order takes seven minutes and checking a draft takes two, the saving is five minutes per call. At 300 calls this releases 25 hours each month. Valued at $25 per hour, that is $625 of capacity before the $200 running cost."],
+      ["Stress-test the estimate","If staff need five minutes to review each draft, monthly capacity falls to $250. Only $50 remains after running costs. That difference is why a pilot should time difficult calls as well as routine ones."]
+    ],
+    exercise:"Open the voice agent calculator and compare five minutes saved with two. Keep the same call volume and review how the setup payback changes."
+  },
+  {
     slug:"sales-call-quality-review", title:"How to review a sales call for unsupported promises", topic:"Sales QA",
     product:"sales-qa", industry:"publishing",
     summary:"A practical review method for separating a risky commitment from an ordinary sales conversation.",
