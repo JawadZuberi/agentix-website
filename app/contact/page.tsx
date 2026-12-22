@@ -36,9 +36,11 @@ export default async function ContactPage({searchParams}: {
   const agent = selected && serviceAgents[selected.slug];
   const sample = params.sample === "0" || params.sample === "1"
     ? agent?.examples[Number(params.sample)] : undefined;
-  const product = products.find(p=>p.slug===params.product && p.service===selected?.slug);
   const industry = industries.find(i=>i.slug===params.industry && i.service===selected?.slug);
-  const brief = product ? `I’d like to discuss the ${product.title} demo and how it could work with our existing tools.`
+  const product = products.find(p=>p.slug===params.product && (industry ? industry.product===p.slug : p.service===selected?.slug));
+  const brief = industry && product
+    ? `I’d like to explore the ${product.title} demo for our ${industry.title} team. Can we discuss ${selected?.title} and how to connect our existing tools?`
+    : product ? `I’d like to discuss the ${product.title} demo and how it could work with our existing tools.`
     : industry ? `I’d like to discuss a project for our team based on the ${industry.title} workflow example.`
     : selected && agent
     ? `I’m interested in ${selected.title}. I’d like to discuss how the ${agent.name.toLowerCase()}${sample ? " (" + sample.label + ")" : ""} could fit our process.`

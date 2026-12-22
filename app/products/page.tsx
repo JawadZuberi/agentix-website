@@ -1,7 +1,7 @@
 import { Hub, meta } from "@/components/explore/Hub";
 import { products } from "@/lib/catalog";
 
-const intro = "Explore five interactive simulations with sample data. See the proposed action, then decide which steps your team should control.";
+const intro = "Try five products with sample data, compare industry scenarios and estimate the value of time saved.";
 export const metadata = meta("/products", "AI Products — Try an AI workflow", intro);
 
 export default function Page(){

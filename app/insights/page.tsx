@@ -1,7 +1,7 @@
 import { Hub, meta } from "@/components/explore/Hub";
 import { guides } from "@/lib/guides";
 
-const intro = "Learn how to review a sales call, route leads and calculate whether a workflow is worth automating.";
+const intro = "Explore sales reviews, scheduling, reconciliation and lead routing. Use worked examples to estimate costs and test your workflow.";
 export const metadata = meta("/insights", "Insights — Practical guides to AI automation", intro);
 
 export default function Page(){
