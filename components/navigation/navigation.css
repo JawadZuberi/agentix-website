@@ -25,7 +25,7 @@
 .ag-brand>a.ag-word{font-weight:700;letter-spacing:-1.3px;font-size:24px}
 .ax section[id]{scroll-margin-top:102px}
 @keyframes agEnter{from{opacity:0;transform:translateY(-7px)}}
-@media(max-width:960px){
+@media(max-width:1120px){
 .ag-wide{display:none}.ag-top{top:10px;width:94%}.ag-shell{padding:7px 10px 7px 15px;gap:5px}
 .ag-phone:not([hidden]){display:block;top:calc(100% + 8px);width:100%}
 .ag-top .ag-start{margin-left:auto;font-size:13px;gap:6px;padding:10px}
@@ -60,7 +60,13 @@
 .ag-top .ag-drop [aria-current]{box-shadow:inset 3px 0 #6842c3}
 body .ag-top .ag-drop.ag-phone .ag-phone-cta{margin-bottom:8px;text-align:center;font-weight:600;background:#191729;color:white}
 @media(min-width:541px){.ag-phone .ag-phone-cta{display:none}}
-@media(max-width:960px){
+@media(max-width:1120px){
   .ag-phone>a{padding:10px 15px}
   .ag-phone span{margin-top:0}
+}
+
+.ag-top .ag-wide>a,.ag-top .ag-wide button{white-space:nowrap}
+@media(min-width:1121px) and (max-width:1350px){
+  .ag-top .ag-wide>a,.ag-top .ag-wide button{padding-inline:9px;font-size:14px}
+  .ag-top .ag-wide{gap:2px}
 }

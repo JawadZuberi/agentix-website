@@ -13,7 +13,7 @@ const sections = [
   ["integrations","Integrations","Trace an app connection"],
   ["value","Calculator","Estimate time saved"],
   ["services","Services","Explore our capabilities"],
-  ["industries","Industries","Find a workflow"],
+  ["industries","Workflow picker","Choose an industry"],
   ["projects","Examples","Compare two workflows"]
 ];
 
@@ -55,7 +55,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
     window.addEventListener("resize",schedule,options);
     const observer = new ResizeObserver(schedule);
     observer.observe(document.body);
-    const breakpoint = matchMedia("(max-width: 960px)");
+    const breakpoint = matchMedia("(max-width: 1120px)");
     breakpoint.addEventListener("change",()=>setPanel(""),options);
     const dismiss = e=>{if(!el.contains(e.target))setPanel("")};
     document.addEventListener("pointerdown",dismiss,options);
@@ -170,7 +170,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
           <div className="ag-menu-links">{panel==="mobile" && catalog}</div>
           <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>
         </details>}
-        {demos}{routes}
+        {routes}{demos}
       </nav>
     </header>
   );

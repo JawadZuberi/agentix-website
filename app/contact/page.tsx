@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { products, industries } from "@/lib/catalog";
 import { serviceAgents } from "@/lib/serviceAgents";
 import { ContactForm } from "@/components/ContactForm";
 import { site } from "@/lib/site";
@@ -28,14 +29,18 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({searchParams}: {
-  searchParams: Promise<{service?: string | string[]; sample?: string | string[]}>;
+  searchParams: Promise<{service?: string | string[]; sample?: string | string[]; product?: string; industry?: string}>;
 }) {
   const params = await searchParams;
   const selected = services.find(item => item.slug === params.service);
   const agent = selected && serviceAgents[selected.slug];
   const sample = params.sample === "0" || params.sample === "1"
     ? agent?.examples[Number(params.sample)] : undefined;
-  const brief = selected && agent
+  const product = products.find(p=>p.slug===params.product && p.service===selected?.slug);
+  const industry = industries.find(i=>i.slug===params.industry && i.service===selected?.slug);
+  const brief = product ? `I’d like to discuss the ${product.title} demo and how it could work with our existing tools.`
+    : industry ? `I’d like to discuss a project for our team based on the ${industry.title} workflow example.`
+    : selected && agent
     ? `I’m interested in ${selected.title}. I’d like to discuss how the ${agent.name.toLowerCase()}${sample ? " (" + sample.label + ")" : ""} could fit our process.`
     : "";
   return (

@@ -43,6 +43,9 @@ export type NavItem = { label: string; href: string };
 
 export const nav: NavItem[] = [
   { label: "Services", href: "/services" },
+  { label: "AI Products", href: "/products" },
+  { label: "Industries", href: "/industries" },
+  { label: "Insights", href: "/insights" },
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },

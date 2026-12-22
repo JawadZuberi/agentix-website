@@ -1,0 +1,30 @@
+.explore{color:#19162c;padding-block:clamp(116px,10vw,164px) 72px}
+.ex-heading{margin-bottom:clamp(28px,4vw,52px);max-width:940px}
+.explore :is(.ex-heading h1,.ex-cards h2,.ex-section h2,.ex-note h2){font-family:var(--font-display,Arial),sans-serif;line-height:1.07;letter-spacing:-.048em;font-weight:620;text-wrap:balance}
+.ex-heading h1{font-size:clamp(36px,5vw,72px);margin:15px 0 20px}
+.ex-heading>span,.ex-heading>a,.ex-index,.ex-links>a,.ex-cards strong,.ex-section a{font-size:15px;color:#523198;font-weight:620}
+.explore :is(.ex-heading,.ex-section,.ex-cards,.ex-note) p{max-width:69ch;line-height:1.66;color:#514e62}
+.ex-heading p{font-size:clamp(17px,1.5vw,21px)}
+.ex-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,316px),1fr));gap:18px}
+.ex-cards>a,.ex-note{border-radius:24px;border:1px solid #e4e1ee;background:linear-gradient(140deg,#f6f4ff,white 68%);padding:clamp(20px,2.6vw,36px);display:flex;flex-direction:column;align-items:start}
+.ex-cards>a:nth-child(3n+2){background:linear-gradient(140deg,#fff1ed,white 70%)}
+.ex-cards>a:nth-child(3n){background:linear-gradient(140deg,#eff3ff,white 70%)}
+.ex-index{background:#fff;border:1px solid #e2dbf2;border-radius:16px;padding:6px 12px;font-size:13px}
+.ex-cards h2,.ex-note h2,.ex-section h2{font-size:clamp(24px,2.1vw,34px);margin:18px 0 12px}
+.ex-cards strong{margin-top:auto;padding-top:24px}
+.ex-cards>a:hover{border-color:#9581c8;box-shadow:0 12px 32px #2818620d}
+.explore a:focus-visible{outline:3px solid #6734b7;outline-offset:4px}
+.ex-note{background:radial-gradient(ellipse at right top,#ffe8dc,transparent 55%),linear-gradient(115deg,#efeefe,#fff);margin-block:28px}
+.ex-note h2{margin-top:0}
+.ex-section{border-top:1px solid #dedbea;padding:20px 0}
+.ex-section p+p{margin-top:14px}
+.ex-section li{display:flex;align-items:baseline;gap:16px;margin:16px 0}
+.ex-section li span{color:#6142ad;font-weight:650}
+.ex-section a{display:inline-block;margin-top:16px}
+.ex-links{display:flex;gap:10px 26px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.ex-links a{padding-block:12px}
+.ex-links a:hover,.ex-section a:hover{text-decoration:underline}
+.ex-links .ex-button{display:inline-flex;color:white;background:#1c192e;border-radius:36px;padding:14px 22px}
+.ex-reading{max-width:780px!important;margin-inline:auto}
+.ex-preview{margin:22px 0 34px;min-width:0}
+.ex-preview>p{font-size:14px;color:#524c66;margin-bottom:18px}
