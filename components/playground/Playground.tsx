@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { readTool, setSelection, tools } from "@/lib/toolLinks";
 import { resources, review, route, samples } from "@/lib/playground";
 
 function download(name:string,content:string){
@@ -42,12 +44,21 @@ function Model({mode,text}:{mode:Mode;text:string}){
 function Sales(){
   const [text,set]=useState(samples[0]);
   const result=review(text);
+  const follow=result?.rows.find(row=>row.label==="Timed follow-up");
   return <div className="pg-grid">
     <section><h2>Review a conversation</h2>
       <p>Start each line with Rep or Customer followed by a colon. Use invented details only.</p>
       <div className="pg-actions">{samples.map((s,i)=><button key={i} onClick={()=>set(s)}>{i?"Clear next step":"Risky promise"}</button>)}</div>
       <label>Sales transcript<textarea value={text} onChange={e=>set(e.target.value)} maxLength={5000} rows={8}/></label>
-      <p>Four keyword checks, 25 points each. A match can miss context. Use this checklist for coaching, never for employee ratings.</p>
+      <p>Four rule-based checks, 25 points each. A timed follow-up needs a commitment from the rep and a date or time. Review the quotes before coaching. This score does not rate employees.</p>
+      {result && !follow?.pass && <aside className="pg-coach">
+        <h3>Practice the next step</h3>
+        <p>Compare a refusal with a clear commitment. Your original transcript stays unchanged.</p>
+        <details><summary>Compare two endings</summary>
+          <p><strong>Review</strong> · “I won’t call tomorrow.” The date is present, but the rep declined the action.</p>
+          <p><strong>Pass</strong> · “I’ll call tomorrow at 2 pm.” The rep owns the call and specifies a time.</p>
+        </details>
+      </aside>}
       <Model key={text} mode="sales" text={text}/>
     </section>
     <section className="pg-out">
@@ -76,14 +87,21 @@ function Sales(){
 function Support(){
   const [text,set]=useState("The package arrived damaged. Can I get a replacement?");
   const [team,draft,check]=route(text);
+  const explanation:Record<string,string>={
+    "Delivery desk":"Check the shipment status before discussing a remedy.",
+    "Returns specialist":"A return or damage request needs a policy check.",
+    "Billing review":"Payment issues take priority over shipping or return questions.",
+    "General support":"The request needs clarification before it can be assigned."
+  };
   return <div className="pg-grid">
     <section><h2>Route a ticket</h2><p>Change the message to see which team would review the reply. Billing disputes take priority over returns and delivery.</p>
       <div className="pg-actions">{["I was charged twice.","My package is late.","The item is broken."].map((v,i)=><button key={v} onClick={()=>set(v)}>{["Billing","Delivery","Returns"][i]}</button>)}</div>
       <label>Fictional customer message<textarea rows={5} value={text} onChange={e=>set(e.target.value)} maxLength={5000}/></label>
+      <button onClick={()=>set("I don’t want a refund. Where is my package?")}>Try a declined refund</button>
       <Model key={text} text={text} mode="support"/>
     </section>
     <section className="pg-out" aria-live="polite">{text.trim()?<>
-      <span className="pg-label">Suggested owner</span><h2>{team}</h2><p className="pg-quote">{draft}</p>
+      <span className="pg-label">Suggested owner</span><h2>{team}</h2><p>{explanation[team]}</p><h3>Reply for review</h3><p className="pg-quote">{draft}</p>
       <h3>Before sending</h3><p>{check}</p>
       <button onClick={()=>download("Support draft",[team,draft,check].join("\n\n"))}>Save draft ↓</button>
       <p>Template only. Nothing has been sent.</p>
@@ -96,8 +114,8 @@ const calls=[
   ["Visit change","Could you move my visit to a different address tomorrow?","Dispatch needs to check the new route. Your current appointment stays in place until they confirm.","Dispatch · Check route capacity before changing the visit."]
 ];
 
-function Voice(){
-  const [index,select]=useState(0);
+function Voice({visit}:{visit:boolean}){
+  const index=visit?1:0;
   const [status,announce]=useState("");
   const [,caller,reply,task]=calls[index];
   const transcript="Caller: "+caller+"\nAgent: "+reply;
@@ -116,7 +134,7 @@ function Voice(){
   }
   return <div className="pg-grid">
     <section><h2>Listen to a handoff</h2><p>Sample dialogue using an available local browser voice. No microphone or phone connection is needed.</p>
-      <label>Sample call<select value={index} onChange={e=>{stop();select(Number(e.target.value))}}>{calls.map(([label],i)=><option key={label} value={i}>{label}</option>)}</select></label>
+      <label>Sample call<select value={index} onChange={e=>{stop();setSelection({call:e.target.value==="1"?"visit":"quote"})}}>{calls.map(([label],i)=><option key={label} value={i}>{label}</option>)}</select></label>
       <div className="pg-actions"><button className="pg-primary" disabled={status==="Playing sample…"} onClick={play}>Play sample</button><button onClick={stop}>Stop</button></div>
       <p role="status">{status}</p><p className="pg-quote">{transcript}</p>
     </section>
@@ -151,7 +169,7 @@ function Workflow(){
   </div>;
 }
 
-function Guide(){
+function Guide({href}:{href:string}){
   const [query,set]=useState("How do I estimate costs?");
   const links=resources.filter(r=>r.match.test(query));
   return <div className="pg-grid">
@@ -161,23 +179,30 @@ function Guide(){
       <Model key={query} text={query} mode="guide"/>
     </section>
     <section className="pg-out" aria-live="polite"><h2>Suggested pages</h2>
-      {links.map(item=><div key={item.href} className="pg-note"><Link href={item.href}>{item.label} →</Link><p>{item.detail}</p></div>)}
+      {links.map(item=><div key={item.href} className="pg-note"><Link href={item.href.startsWith("/contact") ? href : item.href}>{item.label} →</Link><p>{item.detail}</p></div>)}
       {!links.length && <p>No keyword match. <Link href="/services">Browse all services →</Link></p>}
     </section>
   </div>;
 }
 
-const tools=["Sales QA","Support","Voice","Workflow","Site guide"];
 export function Playground(){
-  const [active,set]=useState(0);
+  return <Suspense fallback={<PlaygroundTools params={new URLSearchParams()}/>}><CurrentPlayground/></Suspense>;
+}
+
+function CurrentPlayground(){
+  return <PlaygroundTools params={useSearchParams()}/>;
+}
+
+function PlaygroundTools({params}:{params:Pick<URLSearchParams,"getAll">}) {
+  const {tool,visit,href}=readTool(params);
   return <>
-    <div className="pg-tools" role="group" aria-label="Playground tools">{tools.map((name,i)=>
-      <button key={name} aria-pressed={active===i} onClick={()=>set(i)}>{name}</button>)}</div>
-    <div hidden={active!==0}><Sales/></div>
-    <div hidden={active!==1}><Support/></div>
-    {active===2 && <Voice/>}
-    <div hidden={active!==3}><Workflow/></div>
-    <div hidden={active!==4}><Guide/></div>
-    <footer><p>Have a workflow you want to explore?</p><Link href="/contact#enquiry">Discuss your project →</Link></footer>
+    <div className="pg-tools" role="group" aria-label="Playground tools">{tools.map(({id,label})=>
+      <button key={id} aria-pressed={tool.id===id} onClick={()=>setSelection({tool:id})}>{label}</button>)}</div>
+    <div hidden={tool.id!=="sales"}><Sales/></div>
+    <div hidden={tool.id!=="support"}><Support/></div>
+    {tool.id==="voice" && <Voice visit={visit}/>}
+    <div hidden={tool.id!=="workflow"}><Workflow/></div>
+    <div hidden={tool.id!=="guide"}><Guide href={href}/></div>
+    <footer><p>Have a workflow you want to explore?</p><Link prefetch={false} href={href}>Discuss your project →</Link></footer>
   </>;
 }

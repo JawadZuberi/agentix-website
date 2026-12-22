@@ -1,3 +1,4 @@
+import { toolBrief } from "@/lib/toolLinks";
 import { httpsEndpoint } from "@/lib/intake";
 import { plannerBrief } from "@/lib/planner";
 import type { Metadata } from "next";
@@ -40,14 +41,15 @@ export default async function ContactPage({searchParams}: {
   const sample = params.sample === "0" || params.sample === "1"
     ? agent?.examples[Number(params.sample)] : undefined;
   const {industry,product,branch,decision,advice,pick}=project(selected?.slug ?? "",params);
-  const intro = plannerBrief(params,selected?.slug) || (industry && product
+  const toolIntro=plannerBrief(params,selected?.slug) || toolBrief(params,selected?.slug);
+  const intro = industry && product
     ? `I’d like to explore the ${product.title} demo for our ${industry.title} team. Can we discuss ${selected?.title} and how to connect our existing tools?`
     : product ? `I’d like to discuss the ${product.title} demo and how it could work with our existing tools.`
     : industry ? `I’d like to discuss a project for our team based on the ${industry.title} workflow example.`
     : selected && agent
     ? `I’m interested in ${selected.title}. I’d like to discuss how the ${agent.name.toLowerCase()}${sample ? " (" + sample.label + ")" : ""} could fit our process.`
-    : "");
-  const brief = [intro,
+    : "";
+  const brief = toolIntro || [intro,
     industry && `Sample case · ${cases[industry.slug][branch][0]}`,
     industry?.slug==="healthcare" && branch===1 && pick && "Proposed sample time · "+pick,
     industry?.slug==="finance" && pick && "Invoice inspected · "+pick,

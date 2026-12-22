@@ -33,3 +33,6 @@
 .pg-lab footer{gap:8px 20px;margin-top:26px}
 .pg-lab footer p{margin:0}
 @media(max-width:800px){.pg-grid{grid-template-columns:minmax(0,1fr)}.pg-tools button{padding-inline:13px}}
+.pg-coach{padding:18px;border-radius:16px;background:#f6f4ff;border:1px solid #e3dcf8;margin-top:22px}
+.pg-coach summary{cursor:pointer;font-weight:600;color:#4e3191;padding:10px 0}
+.pg-coach details p:last-child{margin-bottom:0}

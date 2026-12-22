@@ -45,7 +45,7 @@ export default function Studio() {
   function discuss(e) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     window.dispatchEvent(new CustomEvent("agentix:brief", {
-      detail: `I tried the ${demos[index][0]} demo and would like to discuss ${demos[index][1]} for our team.`
+      detail: {service:["ai-agent-development","ecommerce-development","crm-dashboard-development","ai-automation","crm-dashboard-development"][index], message: `I tried the ${demos[index][0]} demo and would like to discuss ${demos[index][1]} for our team.`}
     }));
   }
 

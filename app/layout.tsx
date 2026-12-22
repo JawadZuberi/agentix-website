@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ParticleField } from "@/components/three/ParticleField";
-import { Cursor } from "@/components/Cursor";
+import { PointerEnhancement } from "@/components/PointerEnhancement";
 import { RouteTransition } from "@/components/RouteTransition";
 import { site } from "@/lib/site";
 import { organizationLd, websiteLd, jsonLdScript } from "@/lib/jsonld";
@@ -72,7 +72,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={jsonLdScript(websiteLd())}
         />
         {process.env.AGENTIX_METRICS==="enabled" && <Metrics />}
-        <Cursor />
+        <PointerEnhancement />
         <RouteTransition />
         <SmoothScroll />
         <ParticleField />
