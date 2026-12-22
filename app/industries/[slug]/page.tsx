@@ -1,5 +1,5 @@
+import { Assessment, JourneyLink } from "@/components/explore/Journey";
 import { Scenario } from "@/components/explore/Scenario";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { industries, products } from "@/lib/catalog";
 import { Intro, Discuss, meta } from "@/components/explore/Hub";
@@ -23,9 +23,10 @@ export default async function Industry(props:Props){
     <section className="ex-section">
       <h2>How the team could handle it</h2>
       <ol>{i.steps.map((step,n)=><li key={step}><span>0{n+1}</span><p>{step}</p></li>)}</ol>
-      <Link href={"/products/"+product.slug+"?industry="+i.slug}>Explore product · {product.title} →</Link>
+      <JourneyLink href={"/products/"+product.slug+"?industry="+i.slug}>Explore product · {product.title} →</JourneyLink>
     </section>
     <section className="ex-section"><h2>What to measure in a pilot</h2><p>{i.metric}</p></section>
+    <Assessment title={i.title+" · "+product.title}/>
     <Discuss service={i.service} industry={i.slug} product={product.slug}/>
   </div>;
 }

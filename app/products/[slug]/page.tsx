@@ -1,5 +1,6 @@
+import { Assessment, Architecture, JourneyLink } from "@/components/explore/Journey";
 import { Scenario } from "@/components/explore/Scenario";
-import { pilots } from "@/lib/pilots";
+import { pilots, timelines, assumptions } from "@/lib/pilots";
 import { ROI } from "@/components/services/ROI";
 import { notFound } from "next/navigation";
 import { products, industries } from "@/lib/catalog";
@@ -28,6 +29,7 @@ export default async function Product(props:Props & {searchParams:Promise<{indus
   const related=industries.filter(i=>i.product===p.slug);
   const industry=related.find(i=>i.slug===query.industry);
   const pilot=pilots[p.slug];
+  const [unit,volume,minutes]=industry ? assumptions[industry.slug] : [pilot.unit,pilot.volume,pilot.minutes] as const;
   const Demo=previews[p.slug as keyof typeof previews];
   return <div className="container-x explore">
     <Intro path="/products" label="AI Products" item={industry ? {...p,summary:industry.summary} : p}/>
@@ -47,22 +49,18 @@ export default async function Product(props:Props & {searchParams:Promise<{indus
     <section className="ex-section">
       <h2>How the systems connect</h2>
       <p>Example integration plan. We check access, available APIs and data permissions with your team before connecting any systems.</p>
-      <div className="lab-flow">{pilot.systems.map((system,n)=><div key={system}>
-        <b>{["Source","Agent","Handoff"][n]}</b>{system}
-      </div>)}</div>
-      <p>{industry ? industry.steps[2] : p.boundary}</p>
-      <div className="ex-links">{related.map(i=><Link key={i.slug} href={"/industries/"+i.slug}>{i.title} workflow →</Link>)}</div>
+      <Architecture key={industry?.slug ?? p.slug} systems={pilot.systems}
+        details={industry?.steps ?? [p.input,p.output,p.boundary]}/>
+      <div className="ex-links">{related.map(i=>industry===i ? <JourneyLink key={i.slug} href={"/industries/"+i.slug}>{i.title} workflow →</JourneyLink> : <Link key={i.slug} href={"/industries/"+i.slug}>{i.title} workflow →</Link>)}</div>
     </section>
     <section className="ex-section">
-      <h2>A proposed three-week pilot</h2>
-      <ol>
-        <li><span>01</span><p>Week one · Agree on access, review anonymized samples and time the manual work.</p></li>
-        <li><span>02</span><p>Week two · Connect a test copy of the source, compare proposals with staff decisions and check missing records.</p></li>
-        <li><span>03</span><p>Week three · Run alongside your team, inspect exceptions and decide whether to expand. Timing depends on access and approval.</p></li>
-      </ol>
+      <h2>Proposed {timelines[p.slug].length}-week pilot</h2>
+      <p>Timing depends on access to test data, integrations and staff availability.</p>
+      <ol>{timelines[p.slug].map((phase,n)=><li key={phase}><span>0{n+1}</span><p>{phase}</p></li>)}</ol>
       {industry && <p><strong>Pilot measures</strong> · {industry.metric}</p>}
     </section>
-    <ROI unit={pilot.unit} volume={pilot.volume} minutes={pilot.minutes}/>
+    <Assessment key={industry?.slug ?? p.slug} title={industry ? industry.title+" · "+p.title : p.title}/>
+    <ROI unit={unit} volume={volume} minutes={minutes}/>
     <Discuss product={p.slug} service={industry?.service ?? p.service} industry={industry?.slug}/>
   </div>;
 }
