@@ -20,7 +20,7 @@ export const site = {
   social: {
     twitter: "",
     linkedin: "",
-    github: "https://github.com/JawadZuberi/agentix-website",
+    github: "",
     dribbble: "",
   },
   keywords: [
