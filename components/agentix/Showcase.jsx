@@ -13,7 +13,7 @@ export default function Showcase() {
   function prepareBrief(e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     window.dispatchEvent(new CustomEvent("agentix:brief", {
-      detail: `I’d like to explore the ${item.title} workflow with your team. We’d like to measure ${item.metric[0].toLowerCase() + item.metric.slice(1)}\n\nHow we handle this today — `
+      detail: {service:item.service, message: `I’d like to explore the ${item.title} workflow with your team. We’d like to measure ${item.metric[0].toLowerCase() + item.metric.slice(1)}\n\nHow we handle this today — `}
     }));
   }
 

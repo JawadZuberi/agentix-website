@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { readPlan, setSelection } from "@/lib/toolLinks";
 import Link from "next/link";
 import { criteria, plans, readiness } from "@/lib/planner";
 
@@ -8,17 +10,22 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const note = "Sample figures for planning only. Actual scope and fees require review. Hosting, subscriptions, usage, maintenance and taxes are excluded.";
 
 export function Planner() {
-  const [plan, setPlan] = useState(plans[0]);
-  const [connections, setConnections] = useState("1");
+  return <Suspense fallback={<PlannerForm params={new URLSearchParams()}/>}><CurrentPlanner/></Suspense>;
+}
+
+function CurrentPlanner(){
+  return <PlannerForm params={useSearchParams()}/>;
+}
+
+function PlannerForm({params}:{params:Pick<URLSearchParams,"getAll">}) {
+  const {plan,checks,connections,href}=readPlan(params);
   const [rate, setRate] = useState("75");
-  const [checks, setChecks] = useState("00000");
   const { points, stage, next, gaps } = readiness(checks);
   const integration = Number(connections) * 12;
   const hours = plan.hours + integration;
   const high = Math.ceil(hours * 1.25);
   const valid = /^\d{1,4}$/.test(rate) && Number(rate) > 0;
   const cost = valid ? money.format(hours * Number(rate)) + " – " + money.format(high * Number(rate)) : "Check your rate";
-  const query = new URLSearchParams({ service: plan.service, plan: plan.id, checks, connections });
   const systems = connections === "0" ? "Sample files only" : connections === "1" ? "1 system" : connections + " systems";
   function download() {
     const report = [
@@ -48,8 +55,7 @@ export function Planner() {
         <h2><span>01</span> Choose your workflow</h2>
         <label>Project focus
           <select value={plan.id} onChange={e => {
-            setPlan(plans.find(item => item.id === e.target.value) ?? plans[0]);
-            setChecks("00000");
+            setSelection({plan:e.target.value,checks:"00000"});
           }}>{plans.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
         </label>
         <p>{plan.scope}</p>
@@ -59,7 +65,7 @@ export function Planner() {
         <p>Tick what’s confirmed for this workflow. Each check earns 20 points. Changing the workflow resets this list.</p>
         {criteria.map(([item], i) => <label key={item} className="pp-check">
           <input type="checkbox" checked={checks[i] === "1"} onChange={e =>
-            setChecks(checks.slice(0, i) + (e.target.checked ? "1" : "0") + checks.slice(i+1))} />
+            setSelection({checks:checks.slice(0, i) + (e.target.checked ? "1" : "0") + checks.slice(i+1)})} />
           {item}
         </label>)}
       </section>
@@ -67,7 +73,7 @@ export function Planner() {
         <h2><span>03</span> Adjust the estimate</h2>
         <div className="pp-fields">
           <label>Systems to connect
-            <select value={connections} onChange={e => setConnections(e.target.value)}>
+            <select value={connections} onChange={e => setSelection({connections:e.target.value})}>
               <option value="0">Sample files only</option>
               {[1,2,3,4,5].map(n => <option value={n} key={n}>{n}</option>)}
             </select>
@@ -102,7 +108,7 @@ export function Planner() {
           <p><b>Track</b> · {plan.measure}</p>
         </details>
         <p className="pp-small">{note}</p>
-        <Link prefetch={false} href={"/contact?"+query.toString()+"#enquiry"}>Discuss this pilot <span aria-hidden="true">→</span></Link>
+        <Link prefetch={false} href={href}>Discuss this pilot <span aria-hidden="true">→</span></Link>
         <button type="button" onClick={download} disabled={!valid}>Download audit and proposal (.txt)</button>
         <p className="pp-small">The consultation link includes your workflow, checklist and system count. Your hourly rate stays in this browser.</p>
       </div>

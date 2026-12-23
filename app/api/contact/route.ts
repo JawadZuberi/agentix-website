@@ -1,6 +1,5 @@
-import { after } from "next/server";
-import { httpsEndpoint, overLimit } from "@/lib/intake";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { checkJsonRequest, httpsEndpoint, overLimit, readBoundedJson } from "@/lib/intake";
 import { Resend } from "resend";
 import { contactSchema } from "@/lib/contactSchema";
 import { site } from "@/lib/site";
@@ -15,16 +14,15 @@ import { site } from "@/lib/site";
  *      CONTACT_FROM (optional, must be a Resend-verified sender).
  */
 export async function POST(request: Request) {
+  const rejected = checkJsonRequest(request);
+  if (rejected) return rejected;
   if(overLimit(request,"contact",6)) return NextResponse.json({error:"Try again later."},{status:429});
-  if(Number(request.headers.get("content-length"))>40000) return NextResponse.json({error:"Input too long."},{status:413});
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const body = await readBoundedJson(request, 40000);
+  if (!body.ok) {
+    return NextResponse.json({ error: body.status === 413 ? "Input too long." : "Invalid request." }, { status: body.status });
   }
 
-  const parsed = contactSchema.safeParse(body);
+  const parsed = contactSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed.", issues: parsed.error.flatten().fieldErrors },
@@ -36,6 +34,12 @@ export async function POST(request: Request) {
 
   // Honeypot tripped — pretend success, drop silently.
   if (website) return NextResponse.json({ ok: true });
+
+  // Only the message may contain line breaks. Keep enquiry fields on
+  // individual lines in the notification and in the CRM record.
+  if ([name, email, phone, company, service, budget].some(field => field && /[\r\n\u2028\u2029]/.test(field))) {
+    return NextResponse.json({ error: "Invalid line break." }, { status: 422 });
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO || site.email;
@@ -72,24 +76,45 @@ export async function POST(request: Request) {
       console.error("[contact] Email was not accepted.");
       return NextResponse.json({ error: "Could not send. Try email instead." }, { status: 502 });
     }
+    const receiptId = receipt.id;
     const webhook=httpsEndpoint(process.env.AGENTIX_CRM_URL);
     const token=process.env.AGENTIX_CRM_TOKEN;
     const confirm=process.env.AGENTIX_CONFIRMATIONS==="enabled";
-    if((webhook && token) || confirm){
-      after(async()=>{
-        const tasks:Promise<unknown>[]=[];
-        if(webhook && token) tasks.push(fetch(webhook,{
-          method:"POST",signal:AbortSignal.timeout(6000),redirect:"error",
-          headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"Idempotency-Key":receipt.id},
-          body:JSON.stringify({id:receipt.id,source:"agentix",name,email,phone,company,service,budget,message})
-        }).then(r=>{if(!r.ok) throw Error("CRM unavailable");}));
-        if(confirm) tasks.push(resend.emails.send({
-          from,to:email,replyTo:site.email,subject:"Your enquiry reached Agentix",
-          text:"Thank you for contacting Agentix Solution. Our team will review your request and follow up by email. This message confirms receipt only. No appointment has been booked."
-        }).then(r=>{if(r.error || !r.data?.id) throw Error("Confirmation failed");}));
-        const results=await Promise.allSettled(tasks);
-        for(const result of results) if(result.status==="rejected") console.error("[contact] Follow-up integration failed.");
-      });
+    if ((process.env.AGENTIX_CRM_URL || token) && !(webhook && token)) {
+      console.error("[contact] Incomplete CRM configuration.");
+    }
+    if ((webhook && token) || confirm) {
+      // The provider has accepted the enquiry. A follow-up error must not
+      // make the browser retry an already accepted primary email.
+      try {
+        after(async () => {
+          async function forwardLead() {
+            if (!webhook || !token) return;
+            const result = await fetch(webhook, {
+              method: "POST", signal: AbortSignal.timeout(6000), redirect: "error", cache: "no-store",
+              headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, "Idempotency-Key": receiptId },
+              body: JSON.stringify({ id: receiptId, source: "agentix", name, email, phone, company, service, budget, message })
+            });
+            void result.body?.cancel().catch(() => {});
+            if (!result.ok) throw Error("CRM unavailable");
+          }
+
+          async function acknowledge() {
+            if (!confirm) return;
+            const result = await resend.emails.send({
+              from, to: email, replyTo: site.email, subject: "Your enquiry reached Agentix",
+              text: "Thank you for contacting Agentix Solution. Our team will review your request and follow up by email. This message confirms receipt only. No appointment has been booked."
+            });
+            if (result.error || !result.data?.id) throw Error("Confirmation failed");
+          }
+
+          const [crm, confirmation] = await Promise.allSettled([forwardLead(), acknowledge()]);
+          if (crm.status === "rejected") console.error("[contact] CRM forwarding failed.");
+          if (confirmation.status === "rejected") console.error("[contact] Confirmation failed.");
+        });
+      } catch {
+        console.error("[contact] Unable to schedule follow-up.");
+      }
     }
     return NextResponse.json({ ok: true, delivered: true });
   } catch {

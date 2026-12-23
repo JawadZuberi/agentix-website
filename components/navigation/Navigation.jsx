@@ -1,5 +1,6 @@
 "use client";
 
+import { readPlan, readTool } from "@/lib/toolLinks";
 import { readQuery, project } from "@/lib/journey";
 import { useSearchParams } from "next/navigation";
 import { products, industries } from "@/lib/catalog";
@@ -34,6 +35,8 @@ const tools = [
 
 function ProjectLink({pathname, render, fallback}) {
   const params = useSearchParams();
+  if(pathname==="/planner") return render(readPlan(params).href);
+  if(pathname==="/playground") return render(readTool(params).href);
   const product = products.find(p=>pathname==="/products/"+p.slug);
   const industry = industries.find(i=>pathname==="/industries/"+i.slug ||
     (product?.slug===i.product && params.getAll("industry").length===1 && params.get("industry")===i.slug));
@@ -59,9 +62,9 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
   const inLab = tools.some(([url])=>url===pathname) || Boolean(current) && current!=="contact" && (!inServices || preview);
   const contactState = pathname==="/contact" ? "page" : current==="contact" ? "location" : undefined;
   const focusEdge = useRef(null);
-  const consultation = render => /^\/(products|industries|services)\//.test(pathname)
+  const consultation = render => /^\/((products|industries|services)\/|(planner|playground)$)/.test(pathname)
     ? <Suspense fallback={render(contact)}><ProjectLink pathname={pathname} render={render} fallback={contact}/></Suspense>
-    : render(contact);
+    : render(pathname==="/contact" ? "#enquiry" : contact);
   const pages = links.filter(item => item.href !== "/contact");
   useEffect(() => {
     const el = bar.current;
@@ -208,7 +211,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
           {preview ? sections.slice(3).map(([id,label])=>
             <a key={id} href={"#"+id} onClick={e=>jump(e,id)} aria-current={current===id?"location":undefined}>{label}</a>) : routes}
         </nav>
-        {consultation(href => <Anchor className="ag-start" href={href} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation <span aria-hidden="true">→</span></Anchor>)}
+        {consultation(href => <Anchor className="ag-start" prefetch={false} href={href} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation <span aria-hidden="true">→</span></Anchor>)}
         <button className="ag-toggle" ref={mobile} aria-expanded={panel==="mobile"} aria-controls="ag-phone"
           aria-label={panel==="mobile"?"Close navigation":"Open navigation"} onClick={()=>toggle("mobile")}>
           <i/><i/>
@@ -216,7 +219,7 @@ export default function Navigation({pathname, links, brand, Anchor, contact, pre
         <div className="ag-progress" aria-hidden="true"/>
       </div>
       <nav hidden={panel!=="mobile"} className="ag-drop ag-phone" id="ag-phone" aria-label="Mobile" data-lenis-prevent="">
-        {consultation(href => <Anchor className="ag-phone-cta" href={href} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation →</Anchor>)}
+        {consultation(href => <Anchor className="ag-phone-cta" prefetch={false} href={href} aria-current={contactState} onClick={e=>local?jump(e,"contact"):close()}>Free consultation →</Anchor>)}
         {!preview && <details key={panel}><summary data-active={inServices || undefined}>Services</summary>
           <div className="ag-menu-links">{panel==="mobile" && catalog}</div>
           <Anchor aria-current={pathname==="/services"?"page":undefined} href="/services" onClick={close}>Compare all services →</Anchor>

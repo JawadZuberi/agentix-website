@@ -50,11 +50,15 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
 
   useEffect(() => {
     function handleBrief(event: Event) {
-      const brief = (event as CustomEvent<unknown>).detail;
+      const payload = (event as CustomEvent<string | {message?:string;service?:string}>).detail;
+      const brief = typeof payload === "string" ? payload : payload?.message;
+      const selected = typeof payload === "object" && payload
+        ? services.find(item=>item.slug===payload.service) : undefined;
       if (typeof brief !== "string" || !brief.trim() || status === "sending") return;
       if (status === "success") setStatus("idle");
       const message = getValues("message");
       if (!message?.trim() || message === lastBrief.current) {
+        if(selected) setValue("service",selected.title,{shouldValidate:true});
         lastBrief.current = brief.trim();
         setValue("message", brief.trim(), { shouldDirty: true, shouldValidate: true });
       }
@@ -77,6 +81,13 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
         body: JSON.stringify(data),
       });
       const result = await res.json().catch(() => null);
+      if (res.status===429 || res.status===503){
+        setStatus("error");
+        setServerError(res.status===429
+          ? "Please wait a minute before retrying. Your draft is still here. You can also email"
+          : "The form is temporarily unavailable. Your draft is still here. Please email");
+        return;
+      }
       if (!res.ok || result?.ok !== true || result?.delivered !== true) {
         throw new Error("Unconfirmed submission");
       }
@@ -146,6 +157,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
             </label>
             <input
               id="name"
+              maxLength={120}
               autoComplete="name"
               className={field}
               placeholder="Jane Doe"
@@ -166,6 +178,7 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
             </label>
             <input
               id="email"
+              maxLength={254}
               autoComplete="email"
               type="email"
               className={field}
@@ -189,7 +202,8 @@ export function ContactForm({initialService = "", initialMessage = ""}: {
           </label>
           <textarea
             id="message"
-            rows={4}
+            rows={initialMessage ? 7 : 4}
+            maxLength={5000}
             className={`${field} resize-y`}
             placeholder="We use HubSpot and want a follow-up task after each sales call."
             aria-required="true"

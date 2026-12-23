@@ -40,7 +40,7 @@ body .ax{background:white;color:#131325;--tone:#5336aa!important}
 .ax[data-still=false] .ag-show>div{animation:revealService linear both;animation-timeline:view();animation-range:entry 0% entry 72%}
 }}
 @keyframes trace{from{stroke-dasharray:0 900}to{stroke-dasharray:900 900}}
-@keyframes revealService{from{opacity:.45;transform:translateY(38px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes revealService{from{transform:translateY(18px)}to{transform:none}}
 .ax .ax-example{padding:22px;border-radius:18px;border:1px solid #e6e4ee;border-left:4px solid var(--role);background:linear-gradient(105deg,color-mix(in srgb,var(--role) 10%,white),white);scroll-margin-top:110px}
 .ax .ax-example blockquote{font-size:clamp(17px,1.4vw,22px);margin:14px 0 18px}
 .ax .ax-example strong{font-size:16px;letter-spacing:-.02em}
